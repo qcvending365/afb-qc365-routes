@@ -288,7 +288,7 @@ function viewVisit(routeId, stopId) {
       <p class="muted">For each item, choose Done or Issue.</p>
       ${items.map((item, i) => `
         <fieldset class="check">
-          <legend>${i + 1}. ${esc(item.label)}${item.requiresPhoto ? '<span class="req-note">Photo required</span>' : ''}</legend>
+          <legend>${i + 1}. ${esc(item.label)}${item.hint ? `<span class="req-note">${esc(item.hint)}</span>` : ''}${item.requiresPhoto ? '<span class="req-note">Photo required</span>' : ''}</legend>
           <div class="seg">
             <input type="radio" id="item-${esc(item.id)}-ok" name="check-${esc(item.id)}" value="ok" ${val.checks[item.id] === 'ok' ? 'checked' : ''}>
             <label for="item-${esc(item.id)}-ok">Done</label>

@@ -73,27 +73,47 @@
       ]
     },
     "machine": {
-      "label": "Vending machine visit",
+      "label": "Machine service",
       "items": [
         {
-          "id": "checkin",
-          "label": "Checked in with the site contact"
+          "id": "filled",
+          "label": "Every slot filled, no holes"
         },
         {
-          "id": "glass",
-          "label": "Glass and touch areas cleaned"
+          "id": "prices",
+          "label": "Prices and item placement double-checked"
         },
         {
-          "id": "reader",
-          "label": "Card reader accepts a test tap"
+          "id": "needed",
+          "label": "Needed stock",
+          "hint": "Mark Issue and list what to order. Mark Done if nothing is needed."
         },
         {
-          "id": "temp",
-          "label": "Cooler at 40°F or below"
+          "id": "dates",
+          "label": "Expiring or out-of-date stock",
+          "hint": "Mark Issue and list anything close to or past its date. Pull anything expired. Mark Done if all dates are good."
         },
         {
-          "id": "proof",
-          "label": "Photo of the restocked shelves",
+          "id": "issues",
+          "label": "Machine or site issues",
+          "hint": "Mark Issue and describe it, for example a jammed coil or a card reader that won't tap. Mark Done if there are none."
+        },
+        {
+          "id": "inside",
+          "label": "Inside of machine wiped down"
+        },
+        {
+          "id": "outside",
+          "label": "Outside of machine wiped down, glass included"
+        },
+        {
+          "id": "webs",
+          "label": "Spiderwebs and cobwebs cleared"
+        },
+        {
+          "id": "planogram",
+          "label": "Planogram photos taken",
+          "hint": "Photograph every shelf so the office can check placement and pricing.",
           "requiresPhoto": true
         }
       ]
@@ -120,32 +140,6 @@
         {
           "id": "proof",
           "label": "Photo of the dropped-off product",
-          "requiresPhoto": true
-        }
-      ]
-    },
-    "onsite": {
-      "label": "On-site machine service",
-      "items": [
-        {
-          "id": "restock",
-          "label": "Machine restocked from back stock"
-        },
-        {
-          "id": "glass",
-          "label": "Glass and touch areas cleaned"
-        },
-        {
-          "id": "reader",
-          "label": "Card reader accepts a test tap"
-        },
-        {
-          "id": "temp",
-          "label": "Cooler at 40°F or below"
-        },
-        {
-          "id": "proof",
-          "label": "Photo of the restocked shelves",
           "requiresPhoto": true
         }
       ]
@@ -196,7 +190,7 @@
           "phone": "",
           "window": "7:30 to 8:30 AM",
           "due": "08:30",
-          "checklist": "onsite",
+          "checklist": "machine",
           "notes": ""
         },
         {
@@ -207,7 +201,7 @@
           "phone": "",
           "window": "7:30 to 8:45 AM",
           "due": "08:45",
-          "checklist": "onsite",
+          "checklist": "machine",
           "notes": ""
         }
       ]
@@ -226,7 +220,7 @@
           "phone": "",
           "window": "9:30 to 10:15 AM",
           "due": "10:15",
-          "checklist": "onsite",
+          "checklist": "machine",
           "notes": "Stock counts on this machine sync to Nayax and SandStar (sample data).",
           "machineId": "AFB-KMRS-01"
         },
@@ -238,7 +232,7 @@
           "phone": "",
           "window": "9:30 to 10:30 AM",
           "due": "10:30",
-          "checklist": "onsite",
+          "checklist": "machine",
           "notes": ""
         }
       ]
@@ -409,11 +403,15 @@
         "stopId": "drink",
         "completedAt": "08:02",
         "checks": {
-          "restock": "ok",
-          "glass": "ok",
-          "reader": "ok",
-          "temp": "ok",
-          "proof": "ok"
+          "filled": "ok",
+          "prices": "ok",
+          "needed": "ok",
+          "dates": "ok",
+          "issues": "ok",
+          "inside": "ok",
+          "outside": "ok",
+          "webs": "ok",
+          "planogram": "ok"
         },
         "issueNotes": "",
         "notes": "Restocked water and sports drinks.",
@@ -429,11 +427,15 @@
         "stopId": "snack",
         "completedAt": "08:20",
         "checks": {
-          "restock": "ok",
-          "glass": "ok",
-          "reader": "issue",
-          "temp": "ok",
-          "proof": "ok"
+          "filled": "ok",
+          "prices": "ok",
+          "needed": "ok",
+          "dates": "ok",
+          "issues": "issue",
+          "inside": "ok",
+          "outside": "ok",
+          "webs": "ok",
+          "planogram": "ok"
         },
         "issueNotes": "Snack machine card reader is slow to respond. Took three taps.",
         "notes": "Reported by Roland.",
@@ -449,14 +451,18 @@
         "stopId": "west-charlotte-hs-drink",
         "completedAt": "07:52",
         "checks": {
-          "checkin": "ok",
-          "glass": "ok",
-          "reader": "ok",
-          "temp": "ok",
-          "proof": "ok"
+          "filled": "ok",
+          "prices": "ok",
+          "needed": "issue",
+          "dates": "issue",
+          "issues": "ok",
+          "inside": "ok",
+          "outside": "ok",
+          "webs": "ok",
+          "planogram": "ok"
         },
-        "issueNotes": "",
-        "notes": "All good.",
+        "issueNotes": "Need 2 cases of water and 1 case of sports drinks next visit. Pulled 3 juices past their date.",
+        "notes": "Planogram photos taken.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
