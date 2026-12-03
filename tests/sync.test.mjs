@@ -102,7 +102,7 @@ test('export-only vendor: Nayax slots Need Manual Entry with copy-ready update; 
   const s = byslot(await sys.submitVisit(visit()));
   for (const id of ['B1', 'B2']) {
     assert.equal(s[id].status, 'needs_manual_entry');
-    assert.equal(s[id].action.who, 'Office');
+    assert.equal(s[id].action.who, 'Nakia (Mel learning)');
     assert.equal(s[id].sentPayload, undefined);
   }
   assert.equal(s.B1.copyText, [
@@ -114,7 +114,7 @@ test('export-only vendor: Nayax slots Need Manual Entry with copy-ready update; 
     s.B1.copyText.split('\n')[5],
     `AFB update ID: ${s.B1.id}`
   ].join('\n'));
-  const done = await sys.markEntered(s.B1.id, 'Office');
+  const done = await sys.markEntered(s.B1.id, 'Nakia');
   assert.equal(done.status, 'confirmed');
   assert.equal(done.confirmedVia, 'manual');
   assert.equal(done.simulated, false);

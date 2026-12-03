@@ -33,7 +33,7 @@ On your phone:     http://192.168.1.23:8080/   (same Wi-Fi)
 1. Connect your phone to the **same Wi-Fi network** as the computer running `npm start`.
 2. On the phone, type the **"On your phone"** address into Safari or Chrome, for example `http://192.168.1.23:8080/`.
 3. For the owner view, add `#/owner` to the end: `http://192.168.1.23:8080/#/owner`.
-4. For a driver link, open the owner view and use **Copy I-85 Rest Stops link**, or type `http://192.168.1.23:8080/#/route/rest-stops`.
+4. For a driver link, open the owner view and use **Copy Charlotte City link**, or type `http://192.168.1.23:8080/#/route/charlotte`.
 
 If the phone can't connect:
 
@@ -47,9 +47,9 @@ The photo button, Read Aloud and storage all work over this plain `http://` loca
 ### Demo tips for breakfast
 
 - `?at=10:30` sets a demo clock so you can show late-stop reminders at any time of day, for example `http://192.168.1.23:8080/?at=10:30#/owner`. The banner shows when the demo clock is on.
-- Both Charlotte Rest Stop machines and the West Charlotte High School drink machine are pre-filled sample visits, so the owner view has content right away.
+- Mel's Charlotte Rest Stop supply drop, Roland's two Charlotte Rest Stop machines (one with a reported issue) and the West Charlotte High School drink machine are pre-filled sample visits, so the owner view has content right away.
 - **Reset demo data on this device** is at the bottom of the owner view.
-- Machine demo: open **I-85 Rest Stops → Kings Mountain Rest Stop: Drink machine**, enter counts, complete the visit, then open the owner view. You'll see 2 confirmed (simulated) SandStar syncs, 2 Nayax counts needing manual entry, and 1 unmapped slot needing review.
+- Machine demo: open **Kings Mountain Rest Stop (on site) → Kings Mountain Rest Stop: Drink machine** (`#/route/kings-mountain-rest-stop`), enter counts, complete the visit, then open the owner view. You'll see 2 confirmed (simulated) SandStar syncs, 2 Nayax counts needing manual entry, and 1 unmapped slot needing review.
 - On the Admin screen, map slot C1 to SandStar slot `3-1`, save, then **Retry sync for C1**. Demo tools there can simulate an unclear vendor reply or a rejection, and reset the server data.
 - Stock counts are shared through the server. Checklists and photos are not shared between phones in the demo.
 

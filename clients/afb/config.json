@@ -86,57 +86,145 @@
           "requiresPhoto": true
         }
       ]
+    },
+    "supply": {
+      "label": "Supply drop and site check",
+      "items": [
+        {
+          "id": "checkin",
+          "label": "Checked in with the on-site attendant"
+        },
+        {
+          "id": "dropoff",
+          "label": "Product dropped off and counted"
+        },
+        {
+          "id": "backstock",
+          "label": "Back stock area clean and organized"
+        },
+        {
+          "id": "issues",
+          "label": "Reviewed issues reported by the attendant"
+        },
+        {
+          "id": "proof",
+          "label": "Photo of the dropped-off product",
+          "requiresPhoto": true
+        }
+      ]
+    },
+    "onsite": {
+      "label": "On-site machine service",
+      "items": [
+        {
+          "id": "restock",
+          "label": "Machine restocked from back stock"
+        },
+        {
+          "id": "glass",
+          "label": "Glass and touch areas cleaned"
+        },
+        {
+          "id": "reader",
+          "label": "Card reader accepts a test tap"
+        },
+        {
+          "id": "temp",
+          "label": "Cooler at 40°F or below"
+        },
+        {
+          "id": "proof",
+          "label": "Photo of the restocked shelves",
+          "requiresPhoto": true
+        }
+      ]
     }
   },
   "routes": [
     {
       "id": "rest-stops",
-      "name": "I-85 Rest Stops",
+      "name": "I-85 Rest Stops supply run",
       "driver": "Mel",
       "stops": [
         {
-          "id": "charlotte-rest-stop-drink",
-          "name": "Charlotte Rest Stop: Drink machine",
+          "id": "charlotte-rest-stop",
+          "name": "Charlotte Rest Stop: supply drop",
           "address": "Charlotte Rest Stop, Charlotte, NC",
           "contact": "Roland (stationed on site)",
           "phone": "",
           "window": "6:30 to 7:30 AM",
           "due": "07:30",
-          "checklist": "machine",
-          "notes": "Roland is stationed here. Check in with Roland before opening the machines."
+          "checklist": "supply",
+          "notes": "Drop product for Roland and go over any issues Roland reported."
         },
         {
-          "id": "charlotte-rest-stop-snack",
-          "name": "Charlotte Rest Stop: Snack machine",
-          "address": "Charlotte Rest Stop, Charlotte, NC",
-          "contact": "Roland (stationed on site)",
-          "phone": "",
-          "window": "6:30 to 7:45 AM",
-          "due": "07:45",
-          "checklist": "machine",
-          "notes": ""
-        },
-        {
-          "id": "kings-mountain-rest-stop-drink",
-          "name": "Kings Mountain Rest Stop: Drink machine",
+          "id": "kings-mountain-rest-stop",
+          "name": "Kings Mountain Rest Stop: supply drop",
           "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
           "contact": "Woody (stationed on site)",
           "phone": "",
           "window": "8:30 to 9:30 AM",
           "due": "09:30",
-          "checklist": "machine",
-          "notes": "Woody is stationed here. Stock counts on this machine sync to Nayax and SandStar (sample data).",
+          "checklist": "supply",
+          "notes": "Drop product for Woody and go over any issues Woody reported."
+        }
+      ]
+    },
+    {
+      "id": "charlotte-rest-stop",
+      "name": "Charlotte Rest Stop (on site)",
+      "driver": "Roland",
+      "stops": [
+        {
+          "id": "drink",
+          "name": "Charlotte Rest Stop: Drink machine",
+          "address": "Charlotte Rest Stop, Charlotte, NC",
+          "contact": "Roland",
+          "phone": "",
+          "window": "7:30 to 8:30 AM",
+          "due": "08:30",
+          "checklist": "onsite",
+          "notes": ""
+        },
+        {
+          "id": "snack",
+          "name": "Charlotte Rest Stop: Snack machine",
+          "address": "Charlotte Rest Stop, Charlotte, NC",
+          "contact": "Roland",
+          "phone": "",
+          "window": "7:30 to 8:45 AM",
+          "due": "08:45",
+          "checklist": "onsite",
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "kings-mountain-rest-stop",
+      "name": "Kings Mountain Rest Stop (on site)",
+      "driver": "Woody",
+      "stops": [
+        {
+          "id": "drink",
+          "name": "Kings Mountain Rest Stop: Drink machine",
+          "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
+          "contact": "Woody",
+          "phone": "",
+          "window": "9:30 to 10:15 AM",
+          "due": "10:15",
+          "checklist": "onsite",
+          "notes": "Stock counts on this machine sync to Nayax and SandStar (sample data).",
           "machineId": "AFB-KMRS-01"
         },
         {
-          "id": "kings-mountain-rest-stop-snack",
+          "id": "snack",
           "name": "Kings Mountain Rest Stop: Snack machine",
           "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
-          "contact": "Woody (stationed on site)",
+          "contact": "Woody",
           "phone": "",
-          "window": "8:30 to 9:45 AM",
-          "due": "09:45",
-          "checklist": "machine",
+          "window": "9:30 to 10:30 AM",
+          "due": "10:30",
+          "checklist": "onsite",
           "notes": ""
         }
       ]
@@ -144,7 +232,7 @@
     {
       "id": "charlotte",
       "name": "Charlotte City",
-      "driver": "Nakia",
+      "driver": "Nakia (Bri training as backup)",
       "stops": [
         {
           "id": "west-charlotte-hs-drink",
@@ -169,28 +257,6 @@
           "notes": ""
         },
         {
-          "id": "ashley-park-drink",
-          "name": "Ashley Park: Drink machine",
-          "address": "Ashley Park, Charlotte, NC",
-          "contact": "Site contact",
-          "phone": "",
-          "window": "10:00 to 11:00 AM",
-          "due": "11:00",
-          "checklist": "machine",
-          "notes": ""
-        },
-        {
-          "id": "ashley-park-snack",
-          "name": "Ashley Park: Snack machine",
-          "address": "Ashley Park, Charlotte, NC",
-          "contact": "Site contact",
-          "phone": "",
-          "window": "10:00 to 11:15 AM",
-          "due": "11:15",
-          "checklist": "machine",
-          "notes": ""
-        },
-        {
           "id": "candies-cabaret-drink",
           "name": "Candies Cabaret: Drink machine",
           "address": "Candies Cabaret, Charlotte, NC",
@@ -209,6 +275,35 @@
           "phone": "",
           "window": "1:00 to 2:15 PM",
           "due": "14:15",
+          "checklist": "machine",
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "ashley-park",
+      "name": "Ashley Park",
+      "driver": "Daniel (Nakia or Mel when needed)",
+      "stops": [
+        {
+          "id": "drink",
+          "name": "Ashley Park: Drink machine",
+          "address": "Ashley Park, Charlotte, NC",
+          "contact": "Site contact",
+          "phone": "",
+          "window": "10:00 to 11:00 AM",
+          "due": "11:00",
+          "checklist": "machine",
+          "notes": ""
+        },
+        {
+          "id": "snack",
+          "name": "Ashley Park: Snack machine",
+          "address": "Ashley Park, Charlotte, NC",
+          "contact": "Site contact",
+          "phone": "",
+          "window": "10:00 to 11:15 AM",
+          "due": "11:15",
           "checklist": "machine",
           "notes": ""
         }
@@ -275,10 +370,30 @@
     "visits": [
       {
         "routeId": "rest-stops",
-        "stopId": "charlotte-rest-stop-drink",
-        "completedAt": "07:18",
+        "stopId": "charlotte-rest-stop",
+        "completedAt": "07:14",
         "checks": {
           "checkin": "ok",
+          "dropoff": "ok",
+          "backstock": "ok",
+          "issues": "ok",
+          "proof": "ok"
+        },
+        "issueNotes": "",
+        "notes": "Dropped 4 cases of water and 2 of chips for Roland.",
+        "photos": [
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: cases dropped off at Charlotte Rest Stop"
+          }
+        ]
+      },
+      {
+        "routeId": "charlotte-rest-stop",
+        "stopId": "drink",
+        "completedAt": "08:02",
+        "checks": {
+          "restock": "ok",
           "glass": "ok",
           "reader": "ok",
           "temp": "ok",
@@ -294,22 +409,22 @@
         ]
       },
       {
-        "routeId": "rest-stops",
-        "stopId": "charlotte-rest-stop-snack",
-        "completedAt": "07:36",
+        "routeId": "charlotte-rest-stop",
+        "stopId": "snack",
+        "completedAt": "08:20",
         "checks": {
-          "checkin": "ok",
+          "restock": "ok",
           "glass": "ok",
-          "reader": "ok",
+          "reader": "issue",
           "temp": "ok",
           "proof": "ok"
         },
-        "issueNotes": "",
-        "notes": "Chips running low by the weekend. Bring extra Friday.",
+        "issueNotes": "Snack machine card reader is slow to respond. Took three taps.",
+        "notes": "Reported by Roland.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: restocked snack machine at Charlotte Rest Stop"
+            "alt": "Sample photo: card reader on the Charlotte Rest Stop snack machine"
           }
         ]
       },
@@ -320,16 +435,16 @@
         "checks": {
           "checkin": "ok",
           "glass": "ok",
-          "reader": "issue",
+          "reader": "ok",
           "temp": "ok",
           "proof": "ok"
         },
-        "issueNotes": "Card reader would not accept a test tap. Cash still works.",
-        "notes": "Front office knows. Needs a reader check.",
+        "issueNotes": "",
+        "notes": "All good.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: card reader on the drink machine at West Charlotte High School"
+            "alt": "Sample photo: restocked drink machine at West Charlotte High School"
           }
         ]
       }
