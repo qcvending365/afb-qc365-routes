@@ -44,6 +44,8 @@ h1:focus, main:focus { outline: none; }
   background: var(--primary); color: var(--on-primary);
   padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
 }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
+.top-link { color: inherit; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: inherit; text-decoration: none; font-weight: 700; font-size: 1.2rem; min-height: 44px; }
 .brand img { border-radius: 8px; background: #fff; }
 .demo-banner {
@@ -215,3 +217,8 @@ html[data-contrast="high"] .reminders li { border: 2px solid #ffffff; border-lef
 html[data-contrast="high"] .badge.draft, html[data-contrast="high"] .badge.warn { color: #ffd400; background: #000000; }
 html[data-contrast="high"] .progress { background: #333333; border: 1px solid #ffffff; }
 html[data-contrast="high"] .demo-banner { border-bottom: 2px solid #ffd400; }
+
+/* Read-aloud controls */
+.reader { margin: 0.5rem 0 1rem; }
+.reader .btn[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 2px; }
+.display h2.sub { font-size: 1.15rem; margin: 1rem 0 0.25rem; }

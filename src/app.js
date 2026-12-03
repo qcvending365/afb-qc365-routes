@@ -84,9 +84,38 @@ function stopStatus(route, stop) {
 }
 
 /* ---------- a11y helpers ---------- */
-function announce(msg) {
+let audioCtx = null;
+function tone(kind) {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === 'error' ? [[220, 0, 0.18], [196, 0.2, 0.25]] : kind === 'success' ? [[660, 0, 0.12], [880, 0.13, 0.16]] : [[520, 0, 0.08]];
+    for (const [f, start, len] of notes) {
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.frequency.value = f; o.type = kind === 'error' ? 'square' : 'sine';
+      const t = audioCtx.currentTime + start;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + len + 0.02);
+    }
+  } catch { /* no audio on this device */ }
+}
+const rateValue = () => (RATES.find(([k]) => k === (loadDisplay().rate || 'normal')) || RATES[1])[2];
+function sayNow(text) {
+  if (!('speechSynthesis' in window)) return;
+  const synth = window.speechSynthesis;
+  if (reading) return; // never talk over the brief
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = config?.brand?.locale || 'en-US';
+  u.rate = rateValue();
+  synth.speak(u);
+}
+/** Screen-reader announcement, plus optional spoken message and sound. kind: info, success or error. */
+function announce(msg, kind = 'info') {
   live.textContent = '';
   setTimeout(() => { live.textContent = msg; }, 60);
+  const d = loadDisplay();
+  if (d.sounds) tone(kind);
+  if (d.spoken) setTimeout(() => sayNow(msg), d.sounds ? 350 : 0);
 }
 function focusHeading() {
   const h = $('h1', app);
@@ -139,7 +168,9 @@ async function render({ keepFocus = false } = {}) {
   else if (parts[0] === 'route') html = viewRoute(parts[1]);
   else if (parts[0] === 'owner') html = viewOwner();
   else if (parts[0] === 'admin') html = viewAdmin();
+  else if (parts[0] === 'settings') html = viewSettings();
   else html = viewHome();
+  if (currentView !== hash && reading) { window.speechSynthesis.cancel(); reading = null; } // leaving a screen stops reading
   const y = window.scrollY;
   app.innerHTML = html;
   hydratePhotos();
@@ -149,7 +180,7 @@ async function render({ keepFocus = false } = {}) {
   const pending = sessionStorage.getItem('announce');
   if (pending) {
     sessionStorage.removeItem('announce');
-    announce(pending);
+    announce(pending, /completed|saved/i.test(pending) ? 'success' : 'info');
     const h1 = $('h1', app);
     if (h1) h1.insertAdjacentHTML('afterend', `<p class="panel flash">${esc(pending)}</p>`);
   }
@@ -176,23 +207,52 @@ function saveDisplay(patch) {
   applyDisplay(d);
   for (const b of document.querySelectorAll('[data-action="text-size"]')) b.setAttribute('aria-pressed', String(b.dataset.size === document.documentElement.dataset.text));
   for (const b of document.querySelectorAll('[data-action="contrast"]')) b.setAttribute('aria-pressed', String(Boolean(d.contrast)));
+  for (const b of document.querySelectorAll('[data-action="audio"]')) b.setAttribute('aria-pressed', String(Boolean(d[b.dataset.key])));
+  for (const b of document.querySelectorAll('[data-action="rate"]')) b.setAttribute('aria-pressed', String(b.dataset.rate === (d.rate || 'normal')));
+  for (const s of document.querySelectorAll('.display > summary')) s.textContent = `Display and sound: ${settingsSummary(d)}`;
+}
+const RATES = [['slow', 'Slow', 0.8], ['normal', 'Normal', 1], ['fast', 'Fast', 1.2]];
+function settingsSummary(d = loadDisplay()) {
+  const size = TEXT_SIZES.find(([k]) => k === (d.text || 'normal'))[1].replace(' (follows iPhone text size)', '');
+  return [`${size} text`, d.contrast ? 'high contrast' : '', d.spoken ? 'spoken messages on' : '', d.sounds ? 'sounds on' : ''].filter(Boolean).join(', ');
+}
+function settingsControls() {
+  const d = loadDisplay();
+  const size = d.text || 'normal';
+  const rate = d.rate || 'normal';
+  const speech = 'speechSynthesis' in window;
+  return `
+    <h2 class="sub">Display</h2>
+    <p class="muted">Normal follows the iPhone's own Text Size setting and works with Zoom.</p>
+    <div class="btn-row" role="group" aria-label="Text size">
+      ${TEXT_SIZES.map(([k, label]) => `<button class="btn small" type="button" data-action="text-size" data-size="${k}" aria-pressed="${size === k}">${esc(label.replace(' (follows iPhone text size)', ''))} text</button>`).join('')}
+    </div>
+    <button class="btn small" type="button" data-action="contrast" aria-pressed="${Boolean(d.contrast)}">High contrast</button>
+    <h2 class="sub">Sound</h2>
+    <p class="muted">Each switch is separate. If you use VoiceOver or TalkBack, you may want spoken messages off, since your screen reader already reads them.</p>
+    ${speech ? `<button class="btn small" type="button" data-action="audio" data-key="spoken" aria-pressed="${Boolean(d.spoken)}">Speak confirmations and errors</button>` : '<p>This browser cannot speak text.</p>'}
+    <button class="btn small" type="button" data-action="audio" data-key="sounds" aria-pressed="${Boolean(d.sounds)}">Sounds for success and errors</button>
+    ${speech ? `<div class="btn-row" role="group" aria-label="Reading speed">
+      ${RATES.map(([k, label]) => `<button class="btn small" type="button" data-action="rate" data-rate="${k}" aria-pressed="${rate === k}">${label} reading</button>`).join('')}
+    </div>` : ''}
+    <button class="btn small" type="button" data-action="test-audio">Test sound and voice</button>`;
 }
 function displayControls() {
   const d = loadDisplay();
-  const size = d.text || 'normal';
-  const chosen = Boolean(d.text || d.contrast);
-  const now = `${TEXT_SIZES.find(([k]) => k === size)[1].replace(' (follows iPhone text size)', '')} text${d.contrast ? ', high contrast' : ''}`;
+  const chosen = Boolean(d.text || d.contrast || d.spoken || d.sounds || d.rate);
   return `
     <details class="panel display"${chosen ? '' : ' open'}>
-      <summary>Display settings: ${esc(now)}</summary>
-      <div>
-        <p class="muted">Saved on this phone. Normal follows the iPhone's own Text Size setting and works with Zoom.</p>
-        <div class="btn-row" role="group" aria-label="Text size">
-          ${TEXT_SIZES.map(([k, label]) => `<button class="btn small" type="button" data-action="text-size" data-size="${k}" aria-pressed="${size === k}">${esc(label.replace(' (follows iPhone text size)', ''))} text</button>`).join('')}
-        </div>
-        <button class="btn small" type="button" data-action="contrast" aria-pressed="${Boolean(d.contrast)}">High contrast</button>
-      </div>
+      <summary>Display and sound: ${esc(settingsSummary(d))}</summary>
+      <div><p class="muted">Saved on this phone.</p>${settingsControls()}</div>
     </details>`;
+}
+function viewSettings() {
+  setTitle('Settings');
+  return `
+    <h1>Display and sound settings</h1>
+    <p class="lead">Saved on this phone, for every screen.</p>
+    <div class="panel display">${settingsControls()}</div>
+    <a class="btn" href="#/">Back to home</a>`;
 }
 function backupText(r) { return r.backup ? `Backup: ${r.backup}` : ''; }
 
@@ -234,6 +294,7 @@ function viewRoute(routeId) {
     <h1>${esc(route.name)}</h1>
     <p class="lead">${esc(route.driver || '')}${route.driver ? '. ' : ''}${esc(fmtDay(now(), config.brand.locale))}</p>
     ${route.backup ? `<p>${esc(backupText(route))}. Ask your backup if you fall behind.</p>` : ''}
+    ${'speechSynthesis' in window ? `<button class="btn" type="button" data-action="speak" data-part="route" data-route="${esc(route.id)}" aria-pressed="false">Hear route status</button>` : ''}
     <p><strong>${done} of ${route.stops.length} visits complete.</strong></p>
     <div class="progress" aria-hidden="true"><span style="width:${pct}%"></span></div>
     ${mine.length ? `<h2>Reminders</h2>${reminderList(mine)}` : ''}
@@ -397,8 +458,8 @@ function viewOwner() {
 
     <section aria-labelledby="h-brief">
       <h2 id="h-brief">Plain-text brief</h2>
+      ${readerControls()}
       <div class="btn-row">
-        ${speech ? `<button class="btn primary" type="button" data-action="speak" aria-pressed="false">Read brief aloud</button>` : ''}
         <button class="btn" type="button" data-action="copy-brief">Copy brief</button>
         ${navigator.share ? `<button class="btn" type="button" data-action="share-brief">Share brief</button>` : ''}
         <button class="btn" type="button" data-action="download-brief">Download brief as text file</button>
@@ -550,22 +611,73 @@ async function addPhotos(form, files) {
 }
 
 /* ---------- read aloud ---------- */
-function speak(text, btn) {
+let reading = null; // label of what is being read
+function setPlayer(label) {
+  reading = label;
+  const status = $('#reading-status');
+  if (status) status.textContent = label ? `Reading: ${label}.` : 'Not reading.';
+  for (const b of document.querySelectorAll('[data-action="speak"]')) b.setAttribute('aria-pressed', String(b.dataset.part === label));
+  const pause = $('[data-action="pause-reading"]');
+  if (pause) { pause.textContent = 'Pause'; pause.setAttribute('aria-pressed', 'false'); }
+}
+function speakText(text, label) {
   const synth = window.speechSynthesis;
-  const setBtn = (on) => { btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Stop reading' : 'Read brief aloud'; };
-  if (synth.speaking || synth.pending) { synth.cancel(); setBtn(false); return; }
+  synth.cancel();
   // Short chunks avoid Chrome cutting off long utterances.
   const chunks = text.replace(/^- /gm, '').split(/\n+/).flatMap((line) => line.match(/[^.!?]+[.!?]*/g) || []).map((s) => s.trim()).filter(Boolean);
+  if (!chunks.length) { setPlayer(null); sayNow(`Nothing to read for ${label}.`); return; }
+  setPlayer(label);
   chunks.forEach((c, i) => {
     const u = new SpeechSynthesisUtterance(c);
     u.lang = config.brand.locale || 'en-US';
-    u.rate = 0.95;
-    if (i === chunks.length - 1) { u.onend = () => setBtn(false); u.onerror = () => setBtn(false); }
+    u.rate = rateValue();
+    if (i === chunks.length - 1) { u.onend = () => { if (reading === label) setPlayer(null); }; }
+    u.onerror = () => { if (reading === label) setPlayer(null); };
     synth.speak(u);
   });
-  setBtn(true);
 }
-
+/** Split the brief into parts to read on their own. */
+function briefParts(text) {
+  const blocks = text.split(/\n\s*\n/);
+  const find = (start) => blocks.find((b) => b.startsWith(start)) || '';
+  const ri = blocks.findIndex((b) => b.startsWith('Routes:'));
+  const routeLines = ri >= 0 ? blocks.slice(ri).join('\n').split('\n') : [];
+  const todo = routeLines.filter((l) => /not visited yet|visit in progress/.test(l));
+  const done = routeLines.filter((l) => /finished at/.test(l));
+  return {
+    whole: text,
+    status: [find('Summary:'), find('Team today:')].join('\n'),
+    todo: [find('Reminders:'), todo.length ? `Still to do:\n${todo.join('\n')}` : 'Still to do: nothing.'].join('\n'),
+    issues: [find('Open issues'), find('Low change:'), find('Fixed on the spot'), find('Who needs to act:')].filter(Boolean).join('\n'),
+    done: done.length ? `Completed visits:\n${done.join('\n')}` : 'Completed visits: none yet.'
+  };
+}
+const PARTS = [['whole', 'Read whole brief'], ['status', 'Status and team'], ['todo', 'Still to do'], ['issues', 'Issues and low change'], ['done', 'Completed visits']];
+function readerControls() {
+  if (!('speechSynthesis' in window)) return '<p class="muted">This browser cannot read aloud. Use Copy brief instead.</p>';
+  return `
+    <div class="reader" role="group" aria-label="Read the brief aloud">
+      <button class="btn primary" type="button" data-action="speak" data-part="whole" aria-pressed="false">Read whole brief</button>
+      <div class="btn-row">
+        ${PARTS.slice(1).map(([k, l]) => `<button class="btn small" type="button" data-action="speak" data-part="${k}" aria-pressed="false">${l}</button>`).join('')}
+      </div>
+      <div class="btn-row">
+        <button class="btn small" type="button" data-action="pause-reading" aria-pressed="false">Pause</button>
+        <button class="btn small" type="button" data-action="stop-reading">Stop</button>
+      </div>
+      <p id="reading-status" class="muted">Not reading. Reading speed is set under Display and sound.</p>
+    </div>`;
+}
+function routeStatusText(route) {
+  const done = route.stops.filter((s) => getVisit(route.id, s.id)?.status === 'complete');
+  const next = route.stops.find((s) => getVisit(route.id, s.id)?.status !== 'complete');
+  const open = allOpenIssues().filter((o) => o.route.id === route.id);
+  const rems = reminders().filter((r) => r.routeId === route.id && r.audience.includes('driver'));
+  return [`${route.name}. ${done.length} of ${route.stops.length} visits complete.`,
+    next ? `Next stop: ${next.name}${next.window ? `, window ${next.window}` : ''}.` : 'All stops are done.',
+    open.length ? `${plural(open.length, 'open issue')}: ${open.map((o) => `${o.stop.name}, ${o.item.label}`).join('. ')}.` : 'No open issues.',
+    ...rems.map((r) => r.text)].join('\n');
+}
 /* ---------- clipboard / download ---------- */
 async function copyText(text, label) {
   try {
@@ -630,7 +742,7 @@ function refreshErrors(form) {
   const route = findRoute(form.dataset.route);
   const stop = route.stops.find((s) => s.id === form.dataset.stop);
   const errors = validateVisit(config, stop, ensureVisit(route.id, stop.id));
-  if (!errors.length) { box.innerHTML = ''; box.className = ''; box.removeAttribute('role'); announce('Everything is filled in. You can complete the visit.'); return; }
+  if (!errors.length) { box.innerHTML = ''; box.className = ''; box.removeAttribute('role'); announce('Everything is filled in. You can complete the visit.', 'success'); return; }
   box.removeAttribute('role'); // update quietly; avoid re-alerting on every tap
   box.innerHTML = errorHtml(errors);
 }
@@ -656,6 +768,9 @@ app.addEventListener('submit', async (e) => {
     box.setAttribute('role', 'alert');
     box.innerHTML = errorHtml(errors);
     box.focus();
+    const d = loadDisplay();
+    if (d.sounds) tone('error');
+    if (d.spoken) setTimeout(() => sayNow(`${errors.length === 1 ? '1 thing' : `${errors.length} things`} to fix. ${errors[0].text}`), d.sounds ? 450 : 0);
     return;
   }
   if (stop.machineId && data.view) {
@@ -721,11 +836,14 @@ app.addEventListener('click', async (e) => {
     save();
     currentView = null;
     await render();
-    announce(`Resolved: ${btn.dataset.label}.`);
+    announce(`Resolved: ${btn.dataset.label}.`, 'success');
     $('#h-issues')?.focus?.();
   }
   if (a === 'text-size') { saveDisplay({ text: btn.dataset.size }); announce(`${btn.textContent.trim()} on.`); }
   if (a === 'contrast') { const on = !loadDisplay().contrast; saveDisplay({ contrast: on }); announce(`High contrast ${on ? 'on' : 'off'}.`); }
+  if (a === 'audio') { const k = btn.dataset.key; const on = !loadDisplay()[k]; saveDisplay({ [k]: on }); announce(`${k === 'spoken' ? 'Spoken messages' : 'Sounds'} ${on ? 'on' : 'off'}.`, on ? 'success' : 'info'); }
+  if (a === 'rate') { saveDisplay({ rate: btn.dataset.rate }); announce(`${btn.textContent.trim()} on.`); }
+  if (a === 'test-audio') { tone('success'); setTimeout(() => sayNow('This is how spoken messages will sound.'), 400); }
   if (a === 'focus') { const t = document.getElementById(btn.dataset.target); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } }
   if (a === 'remove-photo') {
     const form = $('#visit-form');
@@ -829,7 +947,20 @@ app.addEventListener('click', async (e) => {
     sessionStorage.setItem('announce', r.ok ? 'Server demo data reset.' : `Reset failed: ${r.data?.error || 'no response'}`);
     render({ keepFocus: true });
   }
-  if (a === 'speak') speak($('#brief-text').textContent, btn);
+  if (a === 'speak') {
+    if (reading === btn.dataset.part) { window.speechSynthesis.cancel(); setPlayer(null); announce('Stopped reading.'); return; }
+    const label = btn.dataset.part === 'route' ? 'route status' : (PARTS.find(([k]) => k === btn.dataset.part) || [, 'brief'])[1];
+    const text = btn.dataset.part === 'route' ? routeStatusText(findRoute(btn.dataset.route)) : briefParts($('#brief-text').textContent)[btn.dataset.part];
+    speakText(text, btn.dataset.part === 'route' ? 'route' : btn.dataset.part);
+    const st = $('#reading-status'); if (st) st.textContent = `Reading: ${label}.`;
+  }
+  if (a === 'pause-reading') {
+    const synth = window.speechSynthesis;
+    if (!reading) { announce('Nothing is being read.'); return; }
+    if (synth.paused) { synth.resume(); btn.textContent = 'Pause'; btn.setAttribute('aria-pressed', 'false'); }
+    else { synth.pause(); btn.textContent = 'Resume'; btn.setAttribute('aria-pressed', 'true'); }
+  }
+  if (a === 'stop-reading') { window.speechSynthesis.cancel(); setPlayer(null); announce('Stopped reading.'); }
   if (a === 'copy-brief') copyText($('#brief-text').textContent, 'Brief');
   if (a === 'share-brief') navigator.share({ title: `${config.brand.name} brief`, text: $('#brief-text').textContent }).catch(() => {});
   if (a === 'download-brief') download(`${config.clientId}-brief-${todayKey()}.txt`, $('#brief-text').textContent);

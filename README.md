@@ -47,7 +47,8 @@ The photo button, Read Aloud and storage all work over this plain `http://` loca
 ### Demo tips for breakfast
 
 - `?at=10:30` sets a demo clock so you can show late-stop reminders at any time of day, for example `http://192.168.1.23:8080/?at=10:30#/owner`. The banner shows when the demo clock is on.
-- Mel's Charlotte Rest Stop supply drop, Roland's two Charlotte Rest Stop machines (one with a reported issue) and the West Charlotte High School drink machine are pre-filled sample visits, so the owner view has content right away.
+- Sample visits fill the owner view right away: Mel's Charlotte Rest Stop supply drop, Roland's two machines (change refilled on one, a card reader that can't be fixed on the other), the West Charlotte High School drink machine (needed stock and low change), and an Ashley Park issue left open from yesterday.
+- Checklist answers are **Done**, **Fixed** (note required) or **Can't fix** (note and photo required). Can't fix items stay under **Open issues** in the owner view until someone taps **Mark resolved**.
 - **Reset demo data on this device** is at the bottom of the owner view.
 - Machine demo: open **Kings Mountain Rest Stop (on site) → Kings Mountain Rest Stop: Drink machine** (`#/route/kings-mountain-rest-stop`), enter counts, complete the visit, then open the owner view. You'll see 2 confirmed (simulated) SandStar syncs, 2 Nayax counts needing manual entry, and 1 unmapped slot needing review.
 - On the Admin screen, map slot C1 to SandStar slot `3-1`, save, then **Retry sync for C1**. Demo tools there can simulate an unclear vendor reply or a rejection, and reset the server data.
