@@ -16,10 +16,9 @@ services:
         value: production
       - key: ADMIN_KEY
         generateValue: true          # find it in Render -> Environment; enter it on the Admin screen
-      - key: DATA_DIR
-        value: /var/data/afb
       # Vendor credentials: add AFB_NAYAX_API_TOKEN / AFB_SANDSTAR_API_TOKEN here later,
       # in Render's Environment settings only (never in the repository).
+    # With a paid plan: uncomment the disk AND add an env var DATA_DIR=/var/data/afb
     # disk:
     #   name: afb-data
     #   mountPath: /var/data
