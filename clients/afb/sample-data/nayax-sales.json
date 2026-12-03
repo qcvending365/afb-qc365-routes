@@ -1,0 +1,10 @@
+{
+  "_about": "FICTIONAL Nayax sales. The same purchases also appear in sandstar-sales.json, to show double-count protection.",
+  "sales": [
+    { "txId": "NXT-1001", "vendorMachineId": "NX-48213", "vendorSlotId": "11", "sku": "AFB-WTR-500", "qty": 2, "time": "07:10" },
+    { "txId": "NXT-1002", "vendorMachineId": "NX-48213", "vendorSlotId": "21", "sku": "AFB-SPT-BLU", "qty": 1, "time": "08:02" },
+    { "txId": "NXT-1003", "vendorMachineId": "NX-48213", "vendorSlotId": "12", "sku": "AFB-SPK-LEM", "qty": 1, "time": "08:40" },
+    { "txId": "NXT-1004", "vendorMachineId": "NX-48213", "vendorSlotId": "11", "sku": "AFB-WTR-500", "qty": 3, "time": "09:15" },
+    { "txId": "NXT-1005", "vendorMachineId": "NX-48213", "vendorSlotId": "22", "sku": "AFB-SNK-TRL", "qty": 2, "time": "09:50" }
+  ]
+}

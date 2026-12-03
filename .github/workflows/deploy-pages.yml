@@ -1,7 +1,6 @@
-name: Deploy to GitHub Pages
+# Static-only copy (no vendor sync). Run by hand from the Actions tab if you want it.
+name: Deploy static copy to GitHub Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

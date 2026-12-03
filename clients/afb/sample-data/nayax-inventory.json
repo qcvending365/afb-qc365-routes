@@ -1,0 +1,9 @@
+{
+  "_about": "FICTIONAL Nayax sample inventory (used only if the Nayax connector mode is 'sample'). 'time' means today.",
+  "readings": [
+    { "vendorMachineId": "NX-48213", "vendorSlotId": "11", "sku": "AFB-WTR-500", "count": 3, "time": "06:00" },
+    { "vendorMachineId": "NX-48213", "vendorSlotId": "12", "sku": "AFB-SPK-LEM", "count": 5, "time": "06:00" },
+    { "vendorMachineId": "NX-48213", "vendorSlotId": "21", "sku": "AFB-SPT-BLU", "count": 4, "time": "06:00" },
+    { "vendorMachineId": "NX-48213", "vendorSlotId": "22", "sku": "AFB-SNK-TRL", "count": 2, "time": "06:00" }
+  ]
+}

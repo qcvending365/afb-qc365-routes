@@ -1,0 +1,26 @@
+# Render Blueprint: New -> Blueprint -> pick this repository.
+# Free plan: sleeps when idle and its disk resets on restart (fine for the demo).
+# For real use, choose a paid plan and uncomment the disk so records survive restarts.
+services:
+  - type: web
+    name: afb-routes
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIENT
+        value: afb
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_KEY
+        generateValue: true          # find it in Render -> Environment; enter it on the Admin screen
+      - key: DATA_DIR
+        value: /var/data/afb
+      # Vendor credentials: add AFB_NAYAX_API_TOKEN / AFB_SANDSTAR_API_TOKEN here later,
+      # in Render's Environment settings only (never in the repository).
+    # disk:
+    #   name: afb-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

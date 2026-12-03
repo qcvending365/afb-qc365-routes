@@ -9,6 +9,8 @@ The demo is intentionally simple:
 | Photos | Stored in the phone's browser (IndexedDB) | Uploaded to private file storage |
 | Sign-in | **None.** Anyone with the link sees everything. | Drivers and owner sign in, with role-based access |
 | Routes and stops | In `config.json` | In the database, editable by the owner (config keeps branding and rules) |
+| Stock counts and vendor sync | AFB demo server, JSON file; Nayax export-only, SandStar **simulated** | Same server on a persistent disk or real database; live vendor APIs after official docs and AFB-authorized credentials (see VENDOR-SYNC.md) |
+| Admin | One shared `ADMIN_KEY` | Named admin accounts with sign-in |
 
 Do not enter real customer data into the demo. Clearing the browser deletes device-local data, and none of it is backed up.
 
@@ -23,6 +25,8 @@ Minimum tables:
 - `visits` (id, stop_id, date, driver_user_id, status, checks JSON, issue_notes, notes, started_at, completed_at)
 - `photos` (id, visit_id, storage_path, alt_text, taken_at)
 - `users` (id, name, role: `driver` or `owner`)
+
+The AFB server (`server/`) already keeps stock counts, sync jobs and review items in `data/<client>/db.json` through `server/store.mjs`. For production, swap that module for a database with the same shape, and move checklists and photos to the server the same way.
 
 **Code change:** replace `src/store.js` with a version that reads and writes the backend. The screens call only `load`, `save`, `putPhoto`, `getPhoto`, `deletePhoto` and `clear`. Recommended additions:
 
@@ -54,3 +58,5 @@ Minimum tables:
 - [ ] VoiceOver and TalkBack pass using [ACCESSIBILITY.md](ACCESSIBILITY.md)
 - [ ] Error monitoring (for example Sentry) and uptime check
 - [ ] Demo banner off (`"demo": false`) and `demoSeed` removed
+- [ ] Vendor connectors switched from `sample` to `export` or `live` (live only with official docs and AFB-authorized credentials); export column names confirmed against real files
+- [ ] Driver API calls require sign-in (today `/api/visits` is open for the demo)

@@ -3,6 +3,21 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RULE_TYPES } from '../src/rules.js';
+import { validateMappings } from '../server/mappings.mjs';
+import { MODES } from '../server/connectors/base.mjs';
+
+const KNOWN_CONNECTORS = ['nayax', 'sandstar'];
+const SECRETISH = /^(api[_-]?key|apikey|password|secret|token|access[_-]?token|client[_-]?secret|bearer)$/i;
+function findSecrets(obj, path = '') {
+  const hits = [];
+  if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) {
+      if (SECRETISH.test(k) && v) hits.push(path + k);
+      hits.push(...findSecrets(v, `${path}${k}.`));
+    }
+  }
+  return hits;
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TIME = /^([01]?\d|2[0-3]):[0-5]\d$/;
@@ -73,6 +88,38 @@ export function validateConfig(client) {
   // Credentials never belong in a client folder; they go in the host's secret settings.
   for (const f of readdirSync(dir)) {
     need(!/^\.env|secret|credential|\.pem$|\.key$/i.test(f), `clients/${client}/${f} looks like a credential file. Keep secrets in your hosting provider's settings, not in the repo.`);
+  }
+  // Optional server-only integration files
+  const intFile = join(dir, 'integrations.json');
+  const mapFile = join(dir, 'mappings.json');
+  if (existsSync(intFile) !== existsSync(mapFile)) errors.push('integrations.json and mappings.json must be added together');
+  if (existsSync(intFile) && existsSync(mapFile)) {
+    let ints; let maps;
+    try { ints = JSON.parse(readFileSync(intFile, 'utf8')); } catch (e) { errors.push(`integrations.json is not valid JSON: ${e.message}`); }
+    try { maps = JSON.parse(readFileSync(mapFile, 'utf8')); } catch (e) { errors.push(`mappings.json is not valid JSON: ${e.message}`); }
+    if (ints && maps) {
+      const ids = Object.keys(ints.connectors || {});
+      for (const id of ids) {
+        const cc = ints.connectors[id];
+        need(KNOWN_CONNECTORS.includes(id), `integrations.json: unknown connector "${id}"`);
+        need(MODES.includes(cc.mode), `integrations.json: ${id}.mode must be one of ${MODES.join(', ')}`);
+        for (const f of [cc.sample?.inventoryFile, cc.sample?.salesFile, cc.exportImport?.sampleFile].filter(Boolean)) {
+          need(existsSync(join(dir, f)), `integrations.json: ${id} refers to missing file ${f}`);
+        }
+        if (cc.stockWrite) need(['finalCount', 'quantityAdded'].includes(cc.stockWrite.measurement), `integrations.json: ${id}.stockWrite.measurement must be finalCount or quantityAdded`);
+        if (cc.mode === 'live') need(cc.liveApi?.enabled && cc.liveApi?.docsReference, `integrations.json: ${id} is in live mode without liveApi.enabled and liveApi.docsReference`);
+      }
+      for (const h of findSecrets(ints)) errors.push(`integrations.json: "${h}" looks like a secret value. Put secrets in server environment variables and reference them with liveApi.credentialEnv.`);
+      errors.push(...validateMappings(maps, ids).map((e) => `mappings.json: ${e}`));
+      const machineIds = new Set((maps.machines || []).map((mm) => mm.afbMachineId));
+      for (const r of c.routes || []) for (const s of r.stops || []) {
+        if (s.machineId) need(machineIds.has(s.machineId), `stop "${s.id}" refers to unknown machine "${s.machineId}"`);
+      }
+    }
+  } else {
+    for (const r of c.routes || []) for (const s of r.stops || []) {
+      need(!s.machineId, `stop "${s.id}" has a machineId but the client has no mappings.json`);
+    }
   }
   if (/"(api[_-]?key|password|secret|token)"\s*:/i.test(readFileSync(file, 'utf8'))) {
     errors.push('config.json contains a key named like a password, token or API key. Config is public once deployed; keep secrets out.');

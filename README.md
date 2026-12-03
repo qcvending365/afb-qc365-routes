@@ -3,11 +3,15 @@
 A mobile-first web app for route visits:
 
 - **Drivers** open a direct route link on their phone (Safari on iPhone, Chrome on Android), go through each stop's checklist, take or upload photos, and mark the visit complete.
-- **The owner (Mr. Brown)** gets a separate owner view with a plain-text brief, an optional **Read brief aloud** button, reminders, issues, photos, and copyable driver links.
+- **Machine stops** (sample: one pool-area cooler) show the last known stock for each slot with its time and source. The driver enters quantity added and the verified final count. The AFB server saves the counts, then syncs each slot to the vendor that owns its inventory record (Nayax or SandStar), or produces a copy-ready update for entry in the vendor app.
+- **The owner (Mr. Brown)** gets a separate owner view with a plain-text brief (what was stocked, what synced, who needs to act), an optional **Read brief aloud** button, reminders, issues, photos, and copyable driver links.
+- **Admin** (`#/admin`) maps machines and slots to vendor IDs and SKUs, imports vendor export files, and works the sync and review queue.
 
-It is plain HTML, CSS and JavaScript. There are **no dependencies to install**, it has **no Claude account or API key requirement**, and it runs on any static web host.
+Plain HTML, CSS and JavaScript plus a small Node.js server. There are **no packages to install**, **no Claude account or API key** is needed, and **no real vendor system is contacted**: Nayax runs on export-file imports and SandStar sync is **simulated** with sample data. See [docs/VENDOR-SYNC.md](docs/VENDOR-SYNC.md).
 
-> **Demo status:** all names, addresses and visits are fictional. Visits and photos are saved **on the device only** (browser storage). They do **not** sync between phones, so a driver's visit on one phone will not show up in the owner view on another phone. The app shows this notice on every screen. See [docs/PRODUCTION.md](docs/PRODUCTION.md) for what shared records and sign-in require.
+**To share it without anyone installing anything**, put it online: [docs/DEPLOY.md](docs/DEPLOY.md) (Render, about 15 minutes). Then everyone just opens a link, and can add it to their home screen like an app.
+
+> **Demo status:** all names, addresses, machines, SKUs and vendor IDs are fictional. Checklists and photos are saved **on the device only**. Stock counts and sync status are saved **on the AFB server**, so they show up in the owner view on any phone. SandStar sync is **simulated** and labeled that way on every screen. See [docs/PRODUCTION.md](docs/PRODUCTION.md) for what shared records and sign-in require.
 
 ## Run it locally
 
@@ -17,7 +21,7 @@ You need [Node.js](https://nodejs.org) 18 or newer. Nothing else.
 npm start
 ```
 
-That builds the AFB client into `dist/` and starts a preview server. It prints addresses such as:
+That builds the AFB client into `dist/` and starts the AFB server (app + vendor connectors). The terminal lists each connector's mode. It prints addresses such as:
 
 ```
 On this computer:  http://localhost:8080/
@@ -45,7 +49,9 @@ The photo button, Read Aloud and storage all work over this plain `http://` loca
 - `?at=10:30` sets a demo clock so you can show late-stop reminders at any time of day, for example `http://192.168.1.23:8080/?at=10:30#/owner`. The banner shows when the demo clock is on.
 - The Harbor Bakery and Sunrise Diner visits are pre-filled samples so the owner view has content right away.
 - **Reset demo data on this device** is at the bottom of the owner view.
-- To show both views together, use one phone, or do the driver flow and the owner view in two tabs on the same phone. Separate phones do not share data in the demo.
+- Machine demo: open **North Route → Rec Center Pool Area Cooler**, enter counts, complete the visit, then open the owner view. You'll see 2 confirmed (simulated) SandStar syncs, 2 Nayax counts needing manual entry, and 1 unmapped slot needing review.
+- On the Admin screen, map slot C1 to SandStar slot `3-1`, save, then **Retry sync for C1**. Demo tools there can simulate an unclear vendor reply or a rejection, and reset the server data.
+- Stock counts are shared through the server. Checklists and photos are not shared between phones in the demo.
 
 ## Other commands
 
@@ -54,7 +60,7 @@ The photo button, Read Aloud and storage all work over this plain `http://` loca
 | `npm test` | Checks every client config and runs the rule tests |
 | `npm run build` | Builds AFB into `dist/` |
 | `node scripts/build.mjs greenleaf` | Builds a different client (example) |
-| `npm run serve` | Serves `dist/` without rebuilding |
+| `npm run start:static` | Runs without the server (no stock sync), like static hosting |
 
 ## Project layout
 
@@ -62,11 +68,19 @@ The photo button, Read Aloud and storage all work over this plain `http://` loca
 clients/afb/config.json   AFB branding, owner name, routes, stops, checklists, reminder rules, demo data
 clients/afb/*.svg         AFB logo and sample photo
 clients/greenleaf/        A second fictional client, showing how the code is reused
+clients/afb/integrations.json  Server-only vendor settings (no secrets)
+clients/afb/mappings.json      Machine/slot mapping: AFB IDs, vendor IDs, SKU, inventory owner
+clients/afb/sample-data/       Fictional vendor sample files and export CSVs
+server/                   AFB server: API, store, sync engine
+  connectors/nayax.mjs    Nayax connector      (separately configured)
+  connectors/sandstar.mjs SandStar connector   (separately configured)
+data/<client>/            Server records (git-ignored)
 src/                      The app (shared by every client)
   app.js                  Screens, photo handling, Read Aloud
   rules.js                Checklist validation and reminder rules
   brief.js                Plain-text owner brief
-  store.js                Device-local storage (swap this for production sync)
+  store.js                Device-local storage (checklists, photos)
+  stock.js, admin.js      Machine stock check-in, sync status, admin screen
 scripts/                  build, validate, local server (no dependencies)
 tests/                    Rule tests (node --test)
 docs/                     Deploy, production, new client, accessibility testing
@@ -74,7 +88,8 @@ docs/                     Deploy, production, new client, accessibility testing
 
 ## More docs
 
-- [docs/DEPLOY.md](docs/DEPLOY.md): deploy to AFB-controlled hosting, and publish updates from this repo
+- [docs/DEPLOY.md](docs/DEPLOY.md): put it online (no downloads for anyone) and publish updates from this repo
+- [docs/VENDOR-SYNC.md](docs/VENDOR-SYNC.md): Nayax and SandStar connectors, mappings, sync statuses, export imports, turning on live APIs
 - [docs/NEW-CLIENT.md](docs/NEW-CLIENT.md): reuse the app for another business, and keep each client's data and credentials separate
 - [docs/PRODUCTION.md](docs/PRODUCTION.md): what production needs for sign-in and shared records
 - [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md): VoiceOver and TalkBack test script

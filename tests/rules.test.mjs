@@ -49,6 +49,6 @@ test('follow-up reminder after an issue, and brief mentions it', () => {
   const r = evaluateReminders(config, get, now);
   assert.ok(r.some((x) => x.ruleId === 'follow-up'));
   const brief = buildBrief(config, get, r, now);
-  assert.match(brief, /Summary: 1 of 7 visits complete\. 1 issue reported/);
+  assert.match(brief, /Summary: 1 of 8 visits complete\. 1 issue reported/);
   assert.match(brief, /Driver note: Wet floor/);
 });

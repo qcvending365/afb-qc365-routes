@@ -1,81 +1,83 @@
-# Deploy to AFB-controlled hosting
+# Put the app online (so nobody has to download anything)
 
-The build output (`dist/`) is a folder of static files. Any host that serves files over **HTTPS** works. No server code, database, Claude account or API key is needed for the demo.
+Once the app is hosted, Mr. Brown and the drivers just open a link in Safari or Chrome. Nothing to install.
 
-Every option below deploys from this Git repository. **Put the repository in an account AFB owns** (for example an AFB GitHub organization) so AFB controls both the code and the hosting.
+- Drivers: `https://YOUR-SITE/#/route/north`
+- Mr. Brown: `https://YOUR-SITE/#/owner`
+- Admin: `https://YOUR-SITE/#/admin`
+- **App icon on the phone:** open the link, then iPhone **Share → Add to Home Screen**, or Android **⋮ → Add to Home screen**.
 
-Build settings are the same for every host:
+Node.js is only needed on the computer or service that runs the server: the hosting company's, not anyone's phone.
 
-| Setting | Value |
-| --- | --- |
-| Build command | `node scripts/build.mjs afb` |
-| Output / publish directory | `dist` |
-| Node version | 18 or newer |
+The vendor sync features (Nayax, SandStar, stock counts, admin) need the **AFB server** (`server/index.mjs`), so use a host that runs Node.js. Everything stays in a Git repository AFB owns.
 
-Driver links use the form `https://YOUR-DOMAIN/#/route/north`. Because they use `#`, no server rewrite rules are needed.
+## Option A: Render (easiest, free to try)
 
-## Option A: GitHub Pages (free, included)
-
-The workflow file `.github/workflows/deploy-pages.yml` is already in the repo.
-
-1. Create a repository under AFB's GitHub account and push this code to its `main` branch:
+1. Put this code in a GitHub repository under an **AFB-owned** account:
    ```bash
    git remote add origin https://github.com/AFB-ORG/afb-routes.git
    ```
    ```bash
    git push -u origin main
    ```
-2. On GitHub, open the repository, then **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Open the **Actions** tab and wait for "Deploy to GitHub Pages" to finish. The site address appears in the run summary, for example `https://afb-org.github.io/afb-routes/`.
-4. Optional custom domain such as `routes.afb.example`: Settings → Pages → Custom domain, then add the DNS record GitHub shows.
+2. Sign in at render.com with that GitHub account. Choose **New → Blueprint** and pick the repository. `render.yaml` fills in all the settings.
+3. Click **Apply**. In a few minutes you get `https://afb-routes.onrender.com` (or similar).
+4. In Render → your service → **Environment**, find the generated **ADMIN_KEY**. Enter it on the Admin screen when asked.
+5. Optional: Settings → Custom Domains, for example `routes.afb.example`.
 
-To build a different client on this repository, set the repository variable `CLIENT` (Settings → Secrets and variables → Actions → Variables).
+**Free plan:** the site sleeps after about 15 minutes idle (first visit then takes about 30 seconds), and saved records reset when it restarts. That's fine for a demo. For real use, pick a paid plan (about $7/month) and turn on the disk in `render.yaml`, so stock counts and sync records survive restarts.
 
-## Option B: Netlify or Cloudflare Pages
-
-1. Sign in with an AFB-owned account and choose **Import from Git**. Pick this repository.
-2. Enter the build command and output directory from the table above. `netlify.toml` already contains them for Netlify.
-3. Deploy. Add AFB's custom domain in the host's domain settings.
-
-## Option C: AFB's own web server
+## Option B: any container host, or AFB's own server
 
 ```bash
-npm run build
+docker build -t afb-routes .
 ```
 ```bash
-rsync -av --delete dist/ user@afb-server:/var/www/afb-routes/
+docker run -p 8080:8080 -v afb-data:/data -e ADMIN_KEY=choose-a-long-key afb-routes
 ```
 
-Any web server works (nginx, Apache, IIS, S3 + CloudFront). It must serve `.webmanifest` and `.js` with correct MIME types and use HTTPS.
+Put it behind HTTPS, for example with a host's built-in TLS, Caddy or nginx. Works on Fly.io, Railway, Azure, AWS and others.
+
+Without Docker, on any machine with Node 18+:
+
+```bash
+NODE_ENV=production ADMIN_KEY=choose-a-long-key npm start
+```
+
+## Settings (environment variables)
+
+| Variable | Purpose |
+| --- | --- |
+| `CLIENT` | Which client folder to run (default `afb`) |
+| `ADMIN_KEY` | Protects the Admin screen. **Required** in production, or admin stays locked. |
+| `NODE_ENV` | Set to `production` online |
+| `PORT` | Port to listen on (default 8080) |
+| `DATA_DIR` | Where AFB's records are stored (default `data/<client>`). Point it at a persistent disk. |
+| `AFB_NAYAX_API_TOKEN`, `AFB_SANDSTAR_API_TOKEN` | **Later**, only once live API access is approved. Set them in the host's Environment settings, never in the repository. |
+
+## Static-only hosting (GitHub Pages, Netlify)
+
+`.github/workflows/deploy-pages.yml` and `netlify.toml` still publish the app **without** the server. Driver checklists, photos and the owner brief work (device-local). Machine stock and vendor sync don't: the stop shows a clear "AFB server is not connected" message.
 
 ## Publish an update
 
-1. Change the code or `clients/afb/config.json` (for example, add a stop or a checklist item).
+1. Change code, `clients/afb/config.json`, `integrations.json` or `mappings.json`.
 2. Check it:
    ```bash
    npm test
-   ```
-   ```bash
-   npm start
    ```
 3. Commit and push:
    ```bash
    git add -A
    ```
    ```bash
-   git commit -m "Add Elm Street stop to North Route"
+   git commit -m "Describe the change"
    ```
    ```bash
    git push
    ```
-4. Options A and B redeploy automatically on every push to `main`. For option C, run the build and rsync commands again.
+4. Render (and the Pages/Netlify static options) redeploy automatically on every push to `main`. For Docker or your own server, pull and restart.
 
-Each deploy writes `version.txt` (client, commit, build time). Open `https://YOUR-DOMAIN/version.txt` to confirm which version is live.
+Open `https://YOUR-SITE/version.txt` to see which commit is live. To undo, `git revert <commit>` and push, or roll back in the host's dashboard.
 
-To undo a bad update, revert the commit (`git revert <commit>`) and push. Netlify and Cloudflare also let you roll back to an earlier deploy in their dashboard.
-
-Phones load the new version on the next page load. The app has no offline cache that could keep an old copy.
-
-## Why HTTPS matters
-
-The demo works over plain `http://` on your Wi-Fi. On the public internet, use HTTPS (all options above provide it). It protects the data, and it enables the clipboard, the Share sheet and "Add to Home Screen".
+Admin edits to mappings are stored on the server (`DATA_DIR/mappings.json`), so a redeploy doesn't overwrite them as long as the disk is persistent. To make an admin edit permanent in the repository, copy that file over `clients/afb/mappings.json` and commit it.

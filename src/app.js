@@ -1,10 +1,12 @@
 import { createStore } from './store.js';
 import { evaluateReminders, validateVisit, checklistFor, issuesIn, fmtTime, fmtDay, parseTime } from './rules.js';
 import { buildBrief } from './brief.js';
+import { api } from './api.js';
+import { esc, plural, whenText } from './ui.js';
+import { stockForm, changeList, validateStock, stockPayload, syncResults, updateCard, cacheMachine, cachedMachine, copyBlock } from './stock.js';
+import { adminView, adminLogin, collectMappings } from './admin.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const app = $('#app');
@@ -13,6 +15,10 @@ let config;
 let store;
 let state;
 let currentView = null;
+let server = null;      // AFB server health, or null when running as a static site
+let data = {};          // server data fetched for the current screen
+let renderToken = 0;
+let submitting = false;
 
 /* ---------- clock (supports ?at=HH:MM for demos) ---------- */
 function now() {
@@ -78,21 +84,63 @@ function focusHeading() {
 function setTitle(t) { document.title = `${t} | ${config.brand.appTitle}`; }
 
 /* ---------- router ---------- */
-function render() {
+/** Fetch what a screen needs from the AFB server before drawing it (avoids redraws under a screen reader). */
+async function loadData(parts) {
+  const d = {};
+  if (parts[0] === 'route' && parts[2] === 'stop') {
+    const stop = findRoute(parts[1])?.stops.find((x) => x.id === parts[3]);
+    if (stop?.machineId) {
+      const cached = cachedMachine(config.clientId, stop.machineId);
+      if (server) {
+        const r = await api(`api/machines/${encodeURIComponent(stop.machineId)}/stock`);
+        if (r.ok) { d.view = r.data; d.cachedAt = new Date().toISOString(); cacheMachine(config.clientId, r.data); d.online = true; }
+      }
+      if (!d.view && cached) { d.view = cached.view; d.cachedAt = cached.savedAt; d.online = false; }
+      const v = getVisit(parts[1], parts[3]);
+      if (server && v?.status === 'complete' && v.server?.saved) {
+        const r = await api(`api/visits/${encodeURIComponent(v.id)}?revision=${v.revision || 0}`);
+        if (r.ok) d.result = r.data;
+      }
+    }
+  } else if (parts[0] === 'owner' && server) {
+    const r = await api(`api/brief-data?date=${todayKey()}`);
+    if (r.ok) d.report = r.data;
+  } else if (parts[0] === 'admin' && server) {
+    const [h, m, u, q] = await Promise.all([api('api/health'), api('api/admin/mappings', { admin: true }), api('api/admin/unmapped', { admin: true }), api('api/admin/queue', { admin: true })]);
+    if (m.status === 401) d.adminLocked = m.data?.error || 'Admin key required';
+    else if (h.ok && m.ok && u.ok && q.ok) Object.assign(d, { health: h.data, mappings: m.data, unmapped: u.data, queue: q.data });
+    else d.adminError = 'Could not load admin data from the AFB server.';
+  }
+  return d;
+}
+
+async function render({ keepFocus = false } = {}) {
   const hash = location.hash || '#/';
   if (!hash.startsWith('#/')) return; // in-page anchors, not routes
+  const token = ++renderToken;
   const parts = hash.slice(2).split('/').filter(Boolean).map(decodeURIComponent);
+  const fresh = await loadData(parts);
+  if (token !== renderToken) return; // user moved on while loading
+  data = fresh;
   let html;
   if (parts[0] === 'route' && parts[2] === 'stop') html = viewVisit(parts[1], parts[3]);
   else if (parts[0] === 'route') html = viewRoute(parts[1]);
   else if (parts[0] === 'owner') html = viewOwner();
+  else if (parts[0] === 'admin') html = viewAdmin();
   else html = viewHome();
+  const y = window.scrollY;
   app.innerHTML = html;
   hydratePhotos();
   if (currentView !== hash) focusHeading();
+  else if (keepFocus) window.scrollTo(0, y);
   currentView = hash;
   const pending = sessionStorage.getItem('announce');
-  if (pending) { sessionStorage.removeItem('announce'); announce(pending); }
+  if (pending) {
+    sessionStorage.removeItem('announce');
+    announce(pending);
+    const h1 = $('h1', app);
+    if (h1) h1.insertAdjacentHTML('afterend', `<p class="panel flash">${esc(pending)}</p>`);
+  }
 }
 function go(hash, message) {
   if (message) sessionStorage.setItem('announce', message);
@@ -121,6 +169,7 @@ function viewHome() {
     </ul>
     <h2>Owner</h2>
     <a class="btn primary big" href="#/owner">Open owner view for ${esc(config.owner.name)}</a>
+    ${server ? '<a class="btn" href="#/admin">Admin: vendor connectors and slot mapping</a>' : ''}
     <p class="muted">Demo only: there is no sign-in. In production, drivers and the owner sign in and only see what they are allowed to see.</p>`;
 }
 
@@ -182,6 +231,7 @@ function viewVisit(routeId, stopId) {
       <h1>${esc(stop.name)}</h1>
       <p class="lead">Stop ${idx + 1} of ${route.stops.length}, ${esc(route.name)}</p>
       <p class="panel"><span class="badge done">Visit complete</span><br>Completed at ${esc(fmtTime(new Date(v.completedAt), config.brand.locale))}${v.sample ? ' (sample data)' : ''}.</p>
+      ${stop.machineId ? syncResults({ view: data.view, visit: v, result: data.result, serverOnline: Boolean(server), driver: route.driver, locale: config.brand.locale }) : ''}
       ${visitSummary(stop, v)}
       ${details}
       <a class="btn primary big" href="${backHref}">Back to ${esc(route.name)}</a>
@@ -194,6 +244,7 @@ function viewVisit(routeId, stopId) {
     <p class="lead">Stop ${idx + 1} of ${route.stops.length}, ${esc(route.name)}</p>
     ${details}
     <form id="visit-form" data-route="${esc(route.id)}" data-stop="${esc(stop.id)}" novalidate>
+      ${stop.machineId ? stockForm({ view: data.view, cachedAt: data.cachedAt, serverOnline: data.online, visit: v, locale: config.brand.locale }) : ''}
       <h2 id="h-check">Checklist</h2>
       <p class="muted">For each item, choose Done or Issue.</p>
       ${items.map((item, i) => `
@@ -257,7 +308,8 @@ function visitSummary(stop, v) {
 function viewOwner() {
   setTitle(`Owner view`);
   const rems = reminders().filter((r) => r.audience.includes('owner'));
-  const brief = buildBrief(config, getVisit, rems, now());
+  const report = data.report || null;
+  const brief = buildBrief(config, getVisit, rems, now(), report);
   let total = 0; let done = 0; const issueStops = [];
   for (const r of config.routes) for (const s of r.stops) {
     total++;
@@ -289,6 +341,8 @@ function viewOwner() {
       </div>
       <div class="brief" id="brief-text">${esc(brief)}</div>
     </section>
+
+    ${report ? machinesSection(report) : (server ? '<p class="panel warn-panel">Machine stock and sync could not be loaded from the AFB server.</p>' : '')}
 
     <section aria-labelledby="h-rem">
       <h2 id="h-rem">Reminders</h2>
@@ -338,6 +392,33 @@ function viewOwner() {
       <p class="muted">${esc(config.demoNotice || 'Demo data is stored on this device only.')}</p>
       <button class="btn" type="button" data-action="export">Download today's records (JSON)</button>
       <button class="btn danger" type="button" data-action="reset">Reset demo data on this device</button>
+    </section>`;
+}
+
+function machinesSection(report) {
+  const locale = config.brand.locale;
+  const vendorsLine = report.connectors.map((c) => `${c.name}: ${c.mode === 'sample' ? 'sample data, sync SIMULATED' : c.mode === 'export' ? 'export files only, counts entered by hand' : c.mode === 'live' ? 'live API' : 'off'}`).join('. ');
+  return `
+    <section aria-labelledby="h-machines">
+      <h2 id="h-machines">Machines and stock sync</h2>
+      <p class="muted">${esc(vendorsLine)}.</p>
+      ${report.machines.map((m) => {
+        const updates = [...m.visits.flatMap((v) => v.updates), ...(m.openUpdatesFromEarlier || [])];
+        const open = updates.filter((u) => u.status !== 'confirmed');
+        const openReviews = m.reviews.filter((r) => r.status === 'open');
+        const a = m.activity;
+        return `
+        <h3>${esc(m.name)} (${esc(m.afbMachineId)})</h3>
+        ${m.visits.length ? m.visits.map((v) => `<p>Counted ${esc(whenText(v.countedAt, locale))}${v.driver ? ` by ${esc(v.driver)}` : ''}.</p>`).join('') : '<p>Not restocked today.</p>'}
+        ${a ? `<p>Sales today: ${a.units}, counted from ${esc(a.reportingSourceName)} only${a.sampleData ? ' (sample data)' : ''}.</p>` : ''}
+        ${updates.length ? `<h4>Stock and sync status</h4>
+          <ul>${updates.map((u) => `<li>${esc(u.afbSlotId)} ${esc(u.productName)}: added ${u.quantityAdded}, count ${u.finalCount}. <strong>${esc(u.statusLabel)}</strong>${u.confirmedAt ? `, ${esc(whenText(u.confirmedAt, locale))}` : ''}.</li>`).join('')}</ul>` : ''}
+        ${open.length ? `<h4>Needs action</h4>${open.map((u) => updateCard(u, locale)).join('')}` : ''}
+        ${openReviews.length ? `<h4>Manager review</h4>${openReviews.map((r) => `
+          <div class="card"><p><strong>${esc(r.typeLabel)}${r.afbSlotId ? ` at ${esc(r.afbSlotId)}` : ''}</strong>: ${esc(r.details || 'no details')}</p>
+          <p class="muted">Not sent to any vendor.</p>
+          <button class="btn small" type="button" data-action="resolve-review" data-review="${esc(r.id)}">Mark ${esc(r.typeLabel.toLowerCase())} as reviewed</button></div>`).join('')}` : ''}`;
+      }).join('')}
     </section>`;
 }
 
@@ -461,6 +542,10 @@ app.addEventListener('input', (e) => {
   if (!form) return;
   const v = ensureVisit(form.dataset.route, form.dataset.stop);
   if (e.target.name === 'issueNotes' || e.target.name === 'notes') v[e.target.name] = e.target.value;
+  if (e.target.dataset.stock) {
+    v.stock ||= {};
+    (v.stock[e.target.dataset.slot] ||= {})[e.target.dataset.stock] = e.target.value.trim();
+  }
   if (e.target.dataset.altFor) {
     const p = v.photos.find((x) => x.id === e.target.dataset.altFor);
     if (p) { p.userAlt = e.target.value; p.alt = e.target.value.trim() || p.alt; }
@@ -481,13 +566,19 @@ function refreshErrors(form) {
 const errorHtml = (errors) => `<h2>${errors.length === 1 ? '1 thing' : `${errors.length} things`} to fix before completing</h2>
   <ul>${errors.map((er) => `<li><button type="button" data-action="focus" data-target="${esc(er.target)}">${esc(er.text)}</button></li>`).join('')}</ul>`;
 
-app.addEventListener('submit', (e) => {
+app.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
+  if (form.id === 'admin-login') { sessionStorage.setItem('admin-key', $('#admin-key').value); render(); return; }
+  if (form.id === 'mapping-form') { saveMappings(form); return; }
+  if (form.id === 'import-form') { importFile(); return; }
+  if (form.id !== 'visit-form') return;
+  if (submitting) return; // a second tap while saving does nothing
   const route = findRoute(form.dataset.route);
   const stop = route.stops.find((s) => s.id === form.dataset.stop);
   const v = ensureVisit(route.id, stop.id);
-  const errors = validateVisit(config, stop, v);
+  clearTimeout(textTimer); // make sure the latest typing is in the visit
+  const errors = [...(stop.machineId ? validateStock(data.view, v) : []), ...validateVisit(config, stop, v)];
   const box = $('#errors');
   if (errors.length) {
     box.className = 'errors';
@@ -496,12 +587,60 @@ app.addEventListener('submit', (e) => {
     box.focus();
     return;
   }
+  if (stop.machineId && data.view) {
+    submitting = true;
+    const btn = form.querySelector('button[type="submit"]');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.textContent = 'Saving visit…';
+    announce('Saving visit.');
+    // 1. Save on the phone first.
+    v.status = 'complete';
+    v.completedAt = now().toISOString();
+    v.revision ||= 0;
+    save();
+    // 2. Send to the AFB server (it saves before trying any vendor sync).
+    const msg = await sendVisit(route, stop, v);
+    submitting = false;
+    currentView = null; // move focus to the heading of the completed visit
+    go(location.hash, msg);
+    return;
+  }
   v.status = 'complete';
   v.completedAt = now().toISOString();
   save();
   go(`#/route/${encodeURIComponent(route.id)}`, `Visit to ${stop.name} completed.`);
 });
-app.addEventListener('click', (e) => {
+
+/** Send a completed machine visit to the AFB server. Safe to call again: the server dedupes by visit ID + revision. */
+async function sendVisit(route, stop, v) {
+  const view = data.view || cachedMachine(config.clientId, stop.machineId)?.view;
+  if (!view) return 'Visit saved on this phone. Machine details are not loaded, so counts could not be sent.';
+  const body = stockPayload(view, v, {
+    visitId: v.id, revision: v.revision || 0, machineId: stop.machineId, routeId: route.id, stopId: stop.id,
+    driver: route.driver || null, countedAt: v.completedAt, checks: v.checks, issueNotes: v.issueNotes, notes: v.notes
+  });
+  const r = server ? await api('api/visits', { method: 'POST', body }) : { ok: false, status: 0 };
+  if (r.ok) {
+    v.server = { saved: true, savedAt: r.data.visit.receivedAt };
+    save();
+    const c = {};
+    for (const u of r.data.updates) c[u.status] = (c[u.status] || 0) + 1;
+    const parts = [`${c.confirmed || 0} confirmed`];
+    if (c.pending) parts.push(`${c.pending} pending`);
+    if (c.needs_manual_entry) parts.push(`${c.needs_manual_entry} need manual entry`);
+    if (c.needs_review) parts.push(`${c.needs_review} need review`);
+    return `Visit to ${stop.name} saved in the AFB system. Stock sync: ${parts.join(', ')}.`;
+  }
+  if (r.status === 400) {
+    // Server refused the counts: reopen so the driver can fix them.
+    v.status = 'draft'; delete v.completedAt; save();
+    return `The AFB server could not accept the counts: ${(r.data?.errors || []).join(' ')}`;
+  }
+  v.server = { saved: false, lastTry: new Date().toISOString() };
+  save();
+  return `Visit saved on this phone. Not sent to the AFB server yet${server ? ' because it did not respond' : ''}. Use Send counts to AFB server when you have a connection.`;
+}
+app.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
@@ -523,10 +662,91 @@ app.addEventListener('click', (e) => {
   }
   if (a === 'reopen') {
     const v = getVisit(btn.dataset.route, btn.dataset.stop);
-    v.status = 'draft'; delete v.completedAt; save();
+    v.status = 'draft'; delete v.completedAt;
+    if (v.server) { v.revision = (v.revision || 0) + 1; delete v.server; } // corrected counts become a new update
+    save();
     currentView = null;
     render();
     announce('Visit reopened. You can make changes and complete it again.');
+  }
+  if (a === 'add-change') {
+    const form = $('#visit-form');
+    const v = ensureVisit(form.dataset.route, form.dataset.stop);
+    const details = $('#change-details').value.trim();
+    if (!details) { announce('Describe the change first.'); $('#change-details').focus(); return; }
+    (v.changes ||= []).push({ afbSlotId: $('#change-slot').value || null, type: $('#change-type').value, details });
+    save();
+    $('#change-details').value = '';
+    $('#change-list').innerHTML = changeList(v.changes);
+    announce(`Change added for manager review. ${plural(v.changes.length, 'change')} listed.`);
+  }
+  if (a === 'remove-change') {
+    const form = $('#visit-form');
+    const v = ensureVisit(form.dataset.route, form.dataset.stop);
+    v.changes.splice(Number(btn.dataset.index), 1);
+    save();
+    $('#change-list').innerHTML = changeList(v.changes);
+    announce('Change removed.');
+    $('#change-details').focus();
+  }
+  if (a === 'send-visit') {
+    if (submitting) return;
+    const parts = location.hash.slice(2).split('/').map(decodeURIComponent);
+    const route = findRoute(parts[1]);
+    const stop = route?.stops.find((x) => x.id === parts[3]);
+    const v = stop && getVisit(route.id, stop.id);
+    if (!v) return;
+    submitting = true;
+    btn.setAttribute('aria-disabled', 'true');
+    btn.textContent = 'Sending…';
+    if (!server) { const h = await api('api/health', { timeout: 4000 }); server = h.ok ? h.data : null; }
+    const msg = await sendVisit(route, stop, v);
+    submitting = false;
+    go(location.hash, msg);
+  }
+  if (a === 'retry-update' || a === 'mark-entered') {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    btn.setAttribute('aria-disabled', 'true');
+    const id = btn.dataset.update;
+    const r = a === 'retry-update'
+      ? await api(`api/updates/${encodeURIComponent(id)}/retry`, { method: 'POST' })
+      : await api(`api/updates/${encodeURIComponent(id)}/entered`, { method: 'POST', body: { by: location.hash.startsWith('#/owner') ? config.owner.name : 'Office' } });
+    if (!r.ok) { btn.removeAttribute('aria-disabled'); announce('The AFB server did not respond. Try again.'); return; }
+    sessionStorage.setItem('announce', `${r.data.afbSlotId}: ${r.data.statusLabel}. ${r.data.detail || ''}`);
+    render({ keepFocus: true });
+  }
+  if (a === 'add-slot') {
+    const form = $('#mapping-form');
+    data.mappings = collectMappings(form, data.mappings);
+    data.mappings.machines[Number(btn.dataset.m)].slots.push({ _new: true, afbSlotId: '', sku: '', productName: '', shelf: '', capacity: null, inventoryOwner: null, vendorSlotIds: {} });
+    const y = window.scrollY;
+    app.innerHTML = viewAdmin();
+    window.scrollTo(0, y);
+    const ids = app.querySelectorAll('input[data-field="afbSlotId"]');
+    ids[ids.length - 1]?.focus();
+    announce('New slot added. Enter its details, then save mappings.');
+  }
+  if (a === 'import-sample') {
+    const vendor = $('#import-vendor').value;
+    const r = await api(`api/admin/import-sample/${vendor}`, { method: 'POST', admin: true });
+    sessionStorage.setItem('announce', r.ok ? `Imported sample export: ${plural(r.data.rows, 'row')}${r.data.skipped.length ? `, ${r.data.skipped.length} skipped` : ''}.` : `Import failed: ${r.data?.error || 'server did not respond'}`);
+    render({ keepFocus: true });
+  }
+  if (a === 'resolve-review') {
+    const r = await api(`api/admin/reviews/${encodeURIComponent(btn.dataset.review)}/resolve`, { method: 'POST', admin: true, body: { by: location.hash.startsWith('#/owner') ? config.owner.name : 'Admin' } });
+    if (r.status === 401) { announce('An admin key is needed. Open the Admin screen first.'); return; }
+    sessionStorage.setItem('announce', r.ok ? 'Review item marked as reviewed.' : 'Could not update the review item.');
+    render({ keepFocus: true });
+  }
+  if (a === 'simulate') {
+    const r = await api('api/admin/simulate', { method: 'POST', admin: true, body: { vendor: btn.dataset.vendor, fault: btn.dataset.fault } });
+    announce(r.ok ? 'Simulation armed. It applies to the next sync attempt for that vendor.' : `Could not arm simulation: ${r.data?.error || 'no response'}`);
+  }
+  if (a === 'reset-server') {
+    if (!confirm('Erase all stock counts, sync records, imports and mapping edits on the AFB demo server?')) return;
+    const r = await api('api/admin/reset-demo', { method: 'POST', admin: true });
+    sessionStorage.setItem('announce', r.ok ? 'Server demo data reset.' : `Reset failed: ${r.data?.error || 'no response'}`);
+    render({ keepFocus: true });
   }
   if (a === 'speak') speak($('#brief-text').textContent, btn);
   if (a === 'copy-brief') copyText($('#brief-text').textContent, 'Brief');
@@ -546,6 +766,43 @@ app.addEventListener('click', (e) => {
 $('#skip').addEventListener('click', (e) => { e.preventDefault(); $('#main').focus(); });
 window.addEventListener('hashchange', () => { window.speechSynthesis?.cancel(); render(); });
 
+/* ---------- admin helpers ---------- */
+async function saveMappings(form) {
+  const next = collectMappings(form, data.mappings);
+  const r = await api('api/admin/mappings', { method: 'PUT', admin: true, body: next });
+  if (r.ok) { sessionStorage.setItem('announce', 'Mappings saved. Retry any Needs Review counts in the sync queue to send them.'); render({ keepFocus: true }); return; }
+  data.mappings = next;
+  const box = $('#mapping-errors');
+  box.className = 'errors';
+  box.setAttribute('role', 'alert');
+  box.innerHTML = `<h3>Mappings were not saved</h3><ul>${(r.data?.errors || [r.data?.error || 'The server did not respond.']).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  box.focus();
+}
+async function importFile() {
+  const file = $('#import-file').files[0];
+  const vendor = $('#import-vendor').value;
+  const out = $('#import-result');
+  if (!file) { announce('Choose an export file first.'); $('#import-file').focus(); return; }
+  const r = await api(`api/admin/import/${vendor}?file=${encodeURIComponent(file.name)}`, { method: 'POST', admin: true, text: await file.text(), timeout: 30000 });
+  if (r.ok) {
+    sessionStorage.setItem('announce', `Imported ${file.name}: ${plural(r.data.rows, 'row')}${r.data.skipped.length ? `, ${r.data.skipped.length} skipped (${r.data.skipped.slice(0, 3).map((x) => `line ${x.line}: ${x.reason}`).join('; ')})` : ''}.`);
+    render({ keepFocus: true });
+    return;
+  }
+  out.className = 'errors';
+  out.setAttribute('role', 'alert');
+  out.innerHTML = `<p>Import failed: ${esc(r.data?.error || 'the server did not respond')}</p>`;
+  out.focus();
+}
+
+function viewAdmin() {
+  setTitle('Admin');
+  if (!server) return `<h1>Admin</h1><p class="panel warn-panel">The admin screen needs the AFB server. This copy of the app is running as a static site without it. See docs/DEPLOY.md.</p>`;
+  if (data.adminLocked) return adminLogin(sessionStorage.getItem('admin-key') ? 'That admin key was not accepted.' : '');
+  if (data.adminError) return `<h1>Admin</h1><p class="errors" role="alert">${esc(data.adminError)}</p>`;
+  return adminView({ ...data, locale: config.brand.locale });
+}
+
 /* ---------- boot ---------- */
 async function init() {
   const at = new URLSearchParams(location.search).get('at');
@@ -564,6 +821,12 @@ async function init() {
     banner.textContent = config.demoNotice || 'Demo data is saved on this device only.';
     if (sessionStorage.getItem('demo-at')) banner.textContent += ` Demo clock set to ${sessionStorage.getItem('demo-at')}.`;
     banner.hidden = false;
+  }
+  const h = await api('api/health', { timeout: 4000 });
+  server = h.ok && h.data?.ok ? h.data : null;
+  if (config.demo && server) {
+    const sim = server.connectors.filter((c) => c.simulated).map((c) => c.name);
+    banner.textContent += ` Stock counts and sync status are saved on the AFB demo server.${sim.length ? ` ${sim.join(' and ')} sync is SIMULATED: nothing is sent to ${sim.join(' or ')}.` : ''}`;
   }
   store = createStore(config.clientId);
   state = store.load();

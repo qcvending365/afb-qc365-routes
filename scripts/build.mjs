@@ -22,8 +22,11 @@ const b = config.brand;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'brand'), { recursive: true });
 cpSync(join(ROOT, 'src'), out, { recursive: true });
+// Only public image assets go to the site. integrations.json, mappings.json and
+// sample-data/ are server-only and are never published.
+const PUBLIC_ASSET = /\.(svg|png|jpe?g|webp|ico)$/i;
 for (const f of readdirSync(clientDir)) {
-  if (f !== 'config.json') cpSync(join(clientDir, f), join(out, 'brand', f), { recursive: true });
+  if (PUBLIC_ASSET.test(f)) cpSync(join(clientDir, f), join(out, 'brand', f));
 }
 writeFileSync(join(out, 'config.json'), JSON.stringify(config, null, 2));
 

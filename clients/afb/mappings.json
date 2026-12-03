@@ -1,0 +1,62 @@
+{
+  "_about": "AFB machine and slot mapping. Seed copy; edits made in the admin screen are saved on the server in data/afb/mappings.json. All IDs below are fictional sample values.",
+  "machines": [
+    {
+      "afbMachineId": "AFB-POOL-01",
+      "name": "Pool Area Cooler",
+      "location": "Springfield Rec Center, pool deck (fictional)",
+      "vendorMachineIds": {
+        "nayax": "NX-48213",
+        "sandstar": "SS-POOL-0007"
+      },
+      "salesReportingSource": "nayax",
+      "slots": [
+        {
+          "afbSlotId": "A1",
+          "shelf": "Shelf 1, left",
+          "sku": "AFB-WTR-500",
+          "productName": "Spring Water 500 mL",
+          "capacity": 12,
+          "inventoryOwner": "sandstar",
+          "vendorSlotIds": { "nayax": "11", "sandstar": "1-1" }
+        },
+        {
+          "afbSlotId": "A2",
+          "shelf": "Shelf 1, right",
+          "sku": "AFB-SPK-LEM",
+          "productName": "Lemon Sparkling Water 355 mL",
+          "capacity": 10,
+          "inventoryOwner": "sandstar",
+          "vendorSlotIds": { "nayax": "12", "sandstar": "1-2" }
+        },
+        {
+          "afbSlotId": "B1",
+          "shelf": "Shelf 2, left",
+          "sku": "AFB-SPT-BLU",
+          "productName": "Sports Drink Blue 600 mL",
+          "capacity": 10,
+          "inventoryOwner": "nayax",
+          "vendorSlotIds": { "nayax": "21", "sandstar": "2-1" }
+        },
+        {
+          "afbSlotId": "B2",
+          "shelf": "Shelf 2, right",
+          "sku": "AFB-SNK-TRL",
+          "productName": "Trail Mix 2 oz",
+          "capacity": 8,
+          "inventoryOwner": "nayax",
+          "vendorSlotIds": { "nayax": "22", "sandstar": "2-2" }
+        },
+        {
+          "afbSlotId": "C1",
+          "shelf": "Shelf 3",
+          "sku": "AFB-FRZ-FRT",
+          "productName": "Frozen Fruit Bar",
+          "capacity": 12,
+          "inventoryOwner": null,
+          "vendorSlotIds": {}
+        }
+      ]
+    }
+  ]
+}

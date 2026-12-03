@@ -1,7 +1,7 @@
 {
   "clientId": "afb",
   "demo": true,
-  "demoNotice": "Demo with fictional data. Visits and photos are saved on this device only. They do not sync to other phones.",
+  "demoNotice": "Demo with fictional data. Checklists and photos are saved on this device only.",
   "brand": {
     "name": "AFB",
     "appTitle": "AFB Routes",
@@ -21,19 +21,70 @@
     "standard": {
       "label": "Standard visit",
       "items": [
-        { "id": "checkin", "label": "Checked in with the site contact" },
-        { "id": "delivery", "label": "Delivery dropped off and counted" },
-        { "id": "storage", "label": "Storage area clean and dry" },
-        { "id": "temp", "label": "Cooler at 40°F or below" },
-        { "id": "proof", "label": "Proof-of-delivery photo taken", "requiresPhoto": true }
+        {
+          "id": "checkin",
+          "label": "Checked in with the site contact"
+        },
+        {
+          "id": "delivery",
+          "label": "Delivery dropped off and counted"
+        },
+        {
+          "id": "storage",
+          "label": "Storage area clean and dry"
+        },
+        {
+          "id": "temp",
+          "label": "Cooler at 40°F or below"
+        },
+        {
+          "id": "proof",
+          "label": "Proof-of-delivery photo taken",
+          "requiresPhoto": true
+        }
       ]
     },
     "pickup": {
       "label": "Pickup only",
       "items": [
-        { "id": "checkin", "label": "Checked in with the site contact" },
-        { "id": "crates", "label": "Empty crates collected" },
-        { "id": "paperwork", "label": "Pickup slip signed" }
+        {
+          "id": "checkin",
+          "label": "Checked in with the site contact"
+        },
+        {
+          "id": "crates",
+          "label": "Empty crates collected"
+        },
+        {
+          "id": "paperwork",
+          "label": "Pickup slip signed"
+        }
+      ]
+    },
+    "machine": {
+      "label": "Vending machine visit",
+      "items": [
+        {
+          "id": "checkin",
+          "label": "Checked in with the site contact"
+        },
+        {
+          "id": "glass",
+          "label": "Glass and touch areas cleaned"
+        },
+        {
+          "id": "reader",
+          "label": "Card reader accepts a test tap"
+        },
+        {
+          "id": "temp",
+          "label": "Cooler at 40°F or below"
+        },
+        {
+          "id": "proof",
+          "label": "Photo of the restocked shelves",
+          "requiresPhoto": true
+        }
       ]
     }
   },
@@ -75,6 +126,18 @@
           "due": "10:30",
           "checklist": "standard",
           "notes": ""
+        },
+        {
+          "id": "rec-center-pool",
+          "name": "Rec Center Pool Area Cooler",
+          "address": "500 Lakeview Dr, Springfield",
+          "contact": "Aquatics desk",
+          "phone": "555-0115",
+          "window": "10:30 to 11:30 AM",
+          "due": "11:30",
+          "checklist": "machine",
+          "machineId": "AFB-POOL-01",
+          "notes": "Machine is by the pool gate. Ask the aquatics desk for the cabinet key."
         },
         {
           "id": "hilltop-market",
@@ -147,7 +210,10 @@
       "id": "stop-overdue",
       "type": "stopOverdue",
       "graceMinutes": 15,
-      "audience": ["driver", "owner"],
+      "audience": [
+        "driver",
+        "owner"
+      ],
       "severity": "warning",
       "message": "{stop} on {route} is past its {due} delivery window."
     },
@@ -155,7 +221,9 @@
       "id": "route-unfinished",
       "type": "routeIncompleteAfter",
       "time": "13:00",
-      "audience": ["owner"],
+      "audience": [
+        "owner"
+      ],
       "severity": "warning",
       "message": "{route} still has {remaining} of {total} stops open after {time}."
     },
@@ -163,7 +231,9 @@
       "id": "follow-up",
       "type": "followUpAfterIssue",
       "days": 2,
-      "audience": ["owner"],
+      "audience": [
+        "owner"
+      ],
       "severity": "info",
       "message": "Follow up with {stop} by {date} about: {issues}."
     },
@@ -171,7 +241,10 @@
       "id": "draft-open",
       "type": "draftNotSubmitted",
       "minutes": 30,
-      "audience": ["driver", "owner"],
+      "audience": [
+        "driver",
+        "owner"
+      ],
       "severity": "info",
       "message": "The visit to {stop} was started {minutes} minutes ago and is not marked complete."
     }
@@ -182,22 +255,40 @@
         "routeId": "south",
         "stopId": "harbor-bakery",
         "completedAt": "07:12",
-        "checks": { "checkin": "ok", "delivery": "ok", "storage": "issue", "temp": "ok", "proof": "ok" },
+        "checks": {
+          "checkin": "ok",
+          "delivery": "ok",
+          "storage": "issue",
+          "temp": "ok",
+          "proof": "ok"
+        },
         "issueNotes": "Back door lock is sticking. Staff had to open it from inside.",
         "notes": "Delivered 6 crates.",
         "photos": [
-          { "src": "brand/sample-photo.svg", "alt": "Sample photo: back door at Harbor Bakery" }
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: back door at Harbor Bakery"
+          }
         ]
       },
       {
         "routeId": "north",
         "stopId": "sunrise-diner",
         "completedAt": "07:42",
-        "checks": { "checkin": "ok", "delivery": "ok", "storage": "ok", "temp": "ok", "proof": "ok" },
+        "checks": {
+          "checkin": "ok",
+          "delivery": "ok",
+          "storage": "ok",
+          "temp": "ok",
+          "proof": "ok"
+        },
         "issueNotes": "",
         "notes": "All good. Pat says thanks.",
         "photos": [
-          { "src": "brand/sample-photo.svg", "alt": "Sample photo: crates stacked at Sunrise Diner" }
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: crates stacked at Sunrise Diner"
+          }
         ]
       }
     ]

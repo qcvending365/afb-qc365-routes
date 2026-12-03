@@ -1,0 +1,77 @@
+{
+  "_about": "Server-only vendor settings for AFB. Never copied into the public site. No secrets here: credentials are read from environment variables named in liveApi.credentialEnv.",
+  "connectors": {
+    "nayax": {
+      "enabled": true,
+      "mode": "export",
+      "sample": {
+        "inventoryFile": "sample-data/nayax-inventory.json",
+        "salesFile": "sample-data/nayax-sales.json",
+        "simulateWrite": false
+      },
+      "exportImport": {
+        "sampleFile": "sample-data/nayax-export-sample.csv",
+        "autoImportSampleOnFirstRun": true,
+        "columnsAreConfirmed": false,
+        "columns": {
+          "machineId": "Machine ID",
+          "slotId": "Slot",
+          "sku": "Product Code",
+          "count": "Current Stock",
+          "timestamp": "Last Updated"
+        }
+      },
+      "stockWrite": {
+        "measurement": "finalCount",
+        "fieldNames": { "machine": "machineId", "slot": "slotId", "value": "quantity" }
+      },
+      "liveApi": {
+        "enabled": false,
+        "docsReference": null,
+        "baseUrl": null,
+        "credentialEnv": "AFB_NAYAX_API_TOKEN"
+      }
+    },
+    "sandstar": {
+      "enabled": true,
+      "mode": "sample",
+      "sample": {
+        "inventoryFile": "sample-data/sandstar-inventory.json",
+        "salesFile": "sample-data/sandstar-sales.json",
+        "simulateWrite": true
+      },
+      "exportImport": {
+        "sampleFile": "sample-data/sandstar-export-sample.csv",
+        "autoImportSampleOnFirstRun": false,
+        "columnsAreConfirmed": false,
+        "columns": {
+          "machineId": "Device ID",
+          "slotId": "Shelf Position",
+          "sku": "SKU",
+          "count": "Quantity",
+          "timestamp": "Updated At"
+        }
+      },
+      "stockWrite": {
+        "measurement": "finalCount",
+        "fieldNames": { "machine": "deviceId", "slot": "position", "value": "quantity" }
+      },
+      "liveApi": {
+        "enabled": false,
+        "docsReference": null,
+        "baseUrl": null,
+        "credentialEnv": "AFB_SANDSTAR_API_TOKEN"
+      }
+    }
+  },
+  "responsibilities": {
+    "manualEntry": "Office",
+    "mapping": "Admin",
+    "review": "Mr. Brown",
+    "syncCheck": "Office"
+  },
+  "sync": {
+    "autoRetrySeconds": 30,
+    "maxAutoAttempts": 3
+  }
+}
