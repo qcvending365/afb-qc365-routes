@@ -1,4 +1,4 @@
-// Integration tests for the one pool-area machine (AFB-POOL-01) using fictional sample data.
+// Integration tests for the Kings Mountain drink machine (AFB-KMRS-01) using fictional sample data.
 // Nayax is configured export-only; SandStar is in sample mode with simulated writes.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => { sys.stop(); rmSync(dir, { recursive: true, force: true }); });
 
 const visit = (over = {}) => ({
-  visitId: 'visit-test-001', revision: 0, machineId: 'AFB-POOL-01', driver: 'Dana (demo driver)',
+  visitId: 'visit-test-001', revision: 0, machineId: 'AFB-KMRS-01', driver: 'Dana (demo driver)',
   countedAt: new Date().toISOString(),
   stock: [
     { afbSlotId: 'A1', quantityAdded: 9, finalCount: 12 },
@@ -34,7 +34,7 @@ const visit = (over = {}) => ({
 const byslot = (out) => Object.fromEntries(out.updates.map((u) => [u.afbSlotId, u]));
 
 test('last known stock shows vendor reading with timestamp and source', async () => {
-  const v = await sys.stockView('AFB-POOL-01');
+  const v = await sys.stockView('AFB-KMRS-01');
   const a1 = v.slots.find((s) => s.afbSlotId === 'A1');
   assert.equal(a1.lastKnown.count, 3);
   assert.match(a1.lastKnown.source, /SandStar sample data \(simulated\)/);
@@ -54,13 +54,13 @@ test('confirmed sample sync: SandStar-owned slots confirm, payload carries only 
     assert.equal(s[id].statusLabel, 'Confirmed (simulated)');
     assert.ok(s[id].confirmedAt);
   }
-  assert.deepEqual(s.A1.sentPayload, { deviceId: 'SS-POOL-0007', position: '1-1', quantity: 12 });
+  assert.deepEqual(s.A1.sentPayload, { deviceId: 'SS-KMRS-0007', position: '1-1', quantity: 12 });
   assert.deepEqual(Object.keys(s.A1.sentPayload).sort(), ['deviceId', 'position', 'quantity']);
   // AFB keeps both numbers locally
   assert.equal(s.A1.quantityAdded, 9);
   assert.equal(s.A1.finalCount, 12);
   // last known stock now reflects the confirmed count
-  const v = await sys.stockView('AFB-POOL-01');
+  const v = await sys.stockView('AFB-KMRS-01');
   const a1 = v.slots.find((x) => x.afbSlotId === 'A1');
   assert.equal(a1.lastKnown.count, 12);
   assert.ok(a1.lastConfirmedSync.at);
@@ -82,7 +82,7 @@ test('unmapped slot: Needs Review for the admin, with copy-ready text, never sen
   const s = byslot(await sys.submitVisit(visit()));
   assert.equal(s.C1.status, 'needs_review');
   assert.equal(s.C1.reason, 'mapping');
-  assert.equal(s.C1.action.who, 'Admin');
+  assert.equal(s.C1.action.who, 'Nakia (admin)');
   assert.equal(s.C1.sentPayload, undefined);
   assert.match(s.C1.copyText, /SKU: AFB-FRZ-FRT/);
   assert.match(s.C1.copyText, /Verified count: 12/);
@@ -102,19 +102,19 @@ test('export-only vendor: Nayax slots Need Manual Entry with copy-ready update; 
   const s = byslot(await sys.submitVisit(visit()));
   for (const id of ['B1', 'B2']) {
     assert.equal(s[id].status, 'needs_manual_entry');
-    assert.equal(s[id].action.who, 'Office');
+    assert.equal(s[id].action.who, 'Mel (office)');
     assert.equal(s[id].sentPayload, undefined);
   }
   assert.equal(s.B1.copyText, [
     'Nayax stock update',
-    'Machine: Pool Area Cooler (AFB AFB-POOL-01, Nayax NX-48213)',
+    'Machine: Kings Mountain Drink Machine (AFB AFB-KMRS-01, Nayax NX-48213)',
     'Slot: B1 (Nayax slot 21), Shelf 2, left',
     'SKU: AFB-SPT-BLU (Sports Drink Blue 600 mL)',
     'Verified count: 10',
     s.B1.copyText.split('\n')[5],
     `AFB update ID: ${s.B1.id}`
   ].join('\n'));
-  const done = await sys.markEntered(s.B1.id, 'Office');
+  const done = await sys.markEntered(s.B1.id, 'Mel (office)');
   assert.equal(done.status, 'confirmed');
   assert.equal(done.confirmedVia, 'manual');
   assert.equal(done.simulated, false);
@@ -142,7 +142,7 @@ test('rejected update needs review; product swap stays a separate review item', 
 });
 
 test('sales reported by both vendors are counted once, from the reporting source', async () => {
-  const a = await sys.activity('AFB-POOL-01');
+  const a = await sys.activity('AFB-KMRS-01');
   assert.equal(a.reportingSource, 'nayax');
   assert.equal(a.byVendor.nayax.reported, 9);
   assert.equal(a.byVendor.sandstar.reported, 9);
@@ -158,7 +158,7 @@ test('invalid counts are rejected before anything is saved', async () => {
 });
 
 test('secrets never appear in status output', async () => {
-  const text = JSON.stringify([sys.health(), await sys.briefData(), await sys.stockView('AFB-POOL-01')]);
+  const text = JSON.stringify([sys.health(), await sys.briefData(), await sys.stockView('AFB-KMRS-01')]);
   assert.ok(!text.includes(env.AFB_SANDSTAR_API_TOKEN));
   assert.match(text, /"credentialPresent":true/);
 });

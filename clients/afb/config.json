@@ -1,7 +1,7 @@
 {
   "clientId": "afb",
   "demo": true,
-  "demoNotice": "Demo with fictional data. Checklists and photos are saved on this device only.",
+  "demoNotice": "Demo: location names are real; machines, times, contacts and counts are sample data. Checklists and photos are saved on this device only.",
   "brand": {
     "name": "AFB",
     "appTitle": "AFB Routes",
@@ -90,104 +90,126 @@
   },
   "routes": [
     {
-      "id": "north",
-      "name": "North Route",
-      "driver": "Dana (demo driver)",
+      "id": "rest-stops",
+      "name": "I-85 Rest Stops",
+      "driver": "Woody",
       "stops": [
         {
-          "id": "sunrise-diner",
-          "name": "Sunrise Diner",
-          "address": "120 Maple Ave, Springfield",
-          "contact": "Pat Lee",
-          "phone": "555-0111",
-          "window": "7:00 to 8:00 AM",
-          "due": "08:00",
-          "checklist": "standard",
-          "notes": "Use the side door by the parking lot."
+          "id": "charlotte-rest-stop-drink",
+          "name": "Charlotte Rest Stop: Drink machine",
+          "address": "Charlotte Rest Stop, Charlotte, NC",
+          "contact": "Site attendant",
+          "phone": "",
+          "window": "6:30 to 7:30 AM",
+          "due": "07:30",
+          "checklist": "machine",
+          "notes": "Sample note: check in with the attendant before opening the machines."
         },
         {
-          "id": "oak-street-school",
-          "name": "Oak Street School Kitchen",
-          "address": "45 Oak St, Springfield",
-          "contact": "Front office",
-          "phone": "555-0112",
-          "window": "8:00 to 9:00 AM",
-          "due": "09:00",
-          "checklist": "standard",
-          "notes": "Sign in at the front office first."
-        },
-        {
-          "id": "riverside-cafe",
-          "name": "Riverside Cafe",
-          "address": "9 River Rd, Springfield",
-          "contact": "Sam Ortiz",
-          "phone": "555-0113",
-          "window": "9:30 to 10:30 AM",
-          "due": "10:30",
-          "checklist": "standard",
+          "id": "charlotte-rest-stop-snack",
+          "name": "Charlotte Rest Stop: Snack machine",
+          "address": "Charlotte Rest Stop, Charlotte, NC",
+          "contact": "Site attendant",
+          "phone": "",
+          "window": "6:30 to 7:45 AM",
+          "due": "07:45",
+          "checklist": "machine",
           "notes": ""
         },
         {
-          "id": "rec-center-pool",
-          "name": "Rec Center Pool Area Cooler",
-          "address": "500 Lakeview Dr, Springfield",
-          "contact": "Aquatics desk",
-          "phone": "555-0115",
-          "window": "10:30 to 11:30 AM",
-          "due": "11:30",
+          "id": "kings-mountain-rest-stop-drink",
+          "name": "Kings Mountain Rest Stop: Drink machine",
+          "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
+          "contact": "Site attendant",
+          "phone": "",
+          "window": "8:30 to 9:30 AM",
+          "due": "09:30",
           "checklist": "machine",
-          "machineId": "AFB-POOL-01",
-          "notes": "Machine is by the pool gate. Ask the aquatics desk for the cabinet key."
+          "notes": "Stock counts on this machine sync to Nayax and SandStar (sample data).",
+          "machineId": "AFB-KMRS-01"
         },
         {
-          "id": "hilltop-market",
-          "name": "Hilltop Market",
-          "address": "300 Summit Blvd, Springfield",
-          "contact": "Receiving desk",
-          "phone": "555-0114",
-          "window": "11:00 AM to noon",
-          "due": "12:00",
-          "checklist": "pickup",
-          "notes": "Pickup only. Crates are by the loading dock."
+          "id": "kings-mountain-rest-stop-snack",
+          "name": "Kings Mountain Rest Stop: Snack machine",
+          "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
+          "contact": "Site attendant",
+          "phone": "",
+          "window": "8:30 to 9:45 AM",
+          "due": "09:45",
+          "checklist": "machine",
+          "notes": ""
         }
       ]
     },
     {
-      "id": "south",
-      "name": "South Route",
-      "driver": "Jordan (demo driver)",
+      "id": "charlotte",
+      "name": "Charlotte City",
+      "driver": "Roland",
       "stops": [
         {
-          "id": "harbor-bakery",
-          "name": "Harbor Bakery",
-          "address": "18 Dock St, Springfield",
-          "contact": "Lee Park",
-          "phone": "555-0121",
-          "window": "6:30 to 7:30 AM",
-          "due": "07:30",
-          "checklist": "standard",
-          "notes": "Back door. Ring the bell twice."
+          "id": "west-charlotte-hs-drink",
+          "name": "West Charlotte High School: Drink machine",
+          "address": "West Charlotte High School, Charlotte, NC",
+          "contact": "Front office",
+          "phone": "",
+          "window": "7:00 to 8:00 AM",
+          "due": "08:00",
+          "checklist": "machine",
+          "notes": "Sample note: sign in at the front office first."
         },
         {
-          "id": "pine-senior-center",
-          "name": "Pine Senior Center",
-          "address": "77 Pine Ct, Springfield",
-          "contact": "Kitchen lead",
-          "phone": "555-0122",
-          "window": "8:30 to 9:30 AM",
-          "due": "09:30",
-          "checklist": "standard",
-          "notes": "Visitor parking is at the north entrance."
+          "id": "west-charlotte-hs-snack",
+          "name": "West Charlotte High School: Snack machine",
+          "address": "West Charlotte High School, Charlotte, NC",
+          "contact": "Front office",
+          "phone": "",
+          "window": "7:00 to 8:15 AM",
+          "due": "08:15",
+          "checklist": "machine",
+          "notes": ""
         },
         {
-          "id": "corner-grocery",
-          "name": "Corner Grocery",
-          "address": "2 Elm & 5th, Springfield",
-          "contact": "Manager on duty",
-          "phone": "555-0123",
+          "id": "ashley-park-drink",
+          "name": "Ashley Park: Drink machine",
+          "address": "Ashley Park, Charlotte, NC",
+          "contact": "Site contact",
+          "phone": "",
           "window": "10:00 to 11:00 AM",
           "due": "11:00",
-          "checklist": "standard",
+          "checklist": "machine",
+          "notes": ""
+        },
+        {
+          "id": "ashley-park-snack",
+          "name": "Ashley Park: Snack machine",
+          "address": "Ashley Park, Charlotte, NC",
+          "contact": "Site contact",
+          "phone": "",
+          "window": "10:00 to 11:15 AM",
+          "due": "11:15",
+          "checklist": "machine",
+          "notes": ""
+        },
+        {
+          "id": "candies-cabaret-drink",
+          "name": "Candies Cabaret: Drink machine",
+          "address": "Candies Cabaret, Charlotte, NC",
+          "contact": "Manager on duty",
+          "phone": "",
+          "window": "1:00 to 2:00 PM",
+          "due": "14:00",
+          "checklist": "machine",
+          "notes": "Sample note: service before opening."
+        },
+        {
+          "id": "candies-cabaret-snack",
+          "name": "Candies Cabaret: Snack machine",
+          "address": "Candies Cabaret, Charlotte, NC",
+          "contact": "Manager on duty",
+          "phone": "",
+          "window": "1:00 to 2:15 PM",
+          "due": "14:15",
+          "checklist": "machine",
           "notes": ""
         }
       ]
@@ -252,42 +274,62 @@
   "demoSeed": {
     "visits": [
       {
-        "routeId": "south",
-        "stopId": "harbor-bakery",
-        "completedAt": "07:12",
+        "routeId": "rest-stops",
+        "stopId": "charlotte-rest-stop-drink",
+        "completedAt": "07:18",
         "checks": {
           "checkin": "ok",
-          "delivery": "ok",
-          "storage": "issue",
-          "temp": "ok",
-          "proof": "ok"
-        },
-        "issueNotes": "Back door lock is sticking. Staff had to open it from inside.",
-        "notes": "Delivered 6 crates.",
-        "photos": [
-          {
-            "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: back door at Harbor Bakery"
-          }
-        ]
-      },
-      {
-        "routeId": "north",
-        "stopId": "sunrise-diner",
-        "completedAt": "07:42",
-        "checks": {
-          "checkin": "ok",
-          "delivery": "ok",
-          "storage": "ok",
+          "glass": "ok",
+          "reader": "ok",
           "temp": "ok",
           "proof": "ok"
         },
         "issueNotes": "",
-        "notes": "All good. Pat says thanks.",
+        "notes": "Restocked water and sports drinks.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: crates stacked at Sunrise Diner"
+            "alt": "Sample photo: restocked drink machine at Charlotte Rest Stop"
+          }
+        ]
+      },
+      {
+        "routeId": "rest-stops",
+        "stopId": "charlotte-rest-stop-snack",
+        "completedAt": "07:36",
+        "checks": {
+          "checkin": "ok",
+          "glass": "ok",
+          "reader": "ok",
+          "temp": "ok",
+          "proof": "ok"
+        },
+        "issueNotes": "",
+        "notes": "Chips running low by the weekend. Bring extra Friday.",
+        "photos": [
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: restocked snack machine at Charlotte Rest Stop"
+          }
+        ]
+      },
+      {
+        "routeId": "charlotte",
+        "stopId": "west-charlotte-hs-drink",
+        "completedAt": "07:52",
+        "checks": {
+          "checkin": "ok",
+          "glass": "ok",
+          "reader": "issue",
+          "temp": "ok",
+          "proof": "ok"
+        },
+        "issueNotes": "Card reader would not accept a test tap. Cash still works.",
+        "notes": "Front office knows. Needs a reader check.",
+        "photos": [
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: card reader on the drink machine at West Charlotte High School"
           }
         ]
       }

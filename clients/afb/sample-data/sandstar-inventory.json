@@ -1,10 +1,10 @@
 {
   "_about": "FICTIONAL SandStar sample inventory for demo/testing. 'time' means today at that local time.",
   "readings": [
-    { "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "count": 3, "time": "06:05" },
-    { "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "1-2", "sku": "AFB-SPK-LEM", "count": 5, "time": "06:05" },
-    { "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "2-1", "sku": "AFB-SPT-BLU", "count": 4, "time": "06:05" },
-    { "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "2-2", "sku": "AFB-SNK-TRL", "count": 2, "time": "06:05" },
-    { "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "3-1", "sku": "AFB-FRZ-FRT", "count": 6, "time": "06:05" }
+    { "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "count": 3, "time": "06:05" },
+    { "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "1-2", "sku": "AFB-SPK-LEM", "count": 5, "time": "06:05" },
+    { "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "2-1", "sku": "AFB-SPT-BLU", "count": 4, "time": "06:05" },
+    { "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "2-2", "sku": "AFB-SNK-TRL", "count": 2, "time": "06:05" },
+    { "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "3-1", "sku": "AFB-FRZ-FRT", "count": 6, "time": "06:05" }
   ]
 }

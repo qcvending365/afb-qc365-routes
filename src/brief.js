@@ -106,8 +106,8 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
   lines.push(`Prepared at ${fmtTime(now, locale)} for ${config.owner.name}.`);
   if (config.demo) {
     lines.push(stockReport
-      ? 'Demo with fictional data. Checklists stay on the phone that recorded them. Stock counts and sync status are on the AFB demo server.'
-      : 'Demo with fictional data, stored on this device only.');
+      ? 'Demo with sample data. Checklists stay on the phone that recorded them. Stock counts and sync status are on the AFB demo server.'
+      : 'Demo with sample data, stored on this device only.');
   }
   lines.push('');
   lines.push(`Summary: ${done} of ${total} visits complete. ${issueCount} issue${issueCount === 1 ? '' : 's'} reported. ${owner.length} reminder${owner.length === 1 ? '' : 's'}.`);

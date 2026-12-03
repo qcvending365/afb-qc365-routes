@@ -7,7 +7,7 @@ import { buildBrief } from '../src/brief.js';
 const config = JSON.parse(readFileSync(new URL('../clients/afb/config.json', import.meta.url)));
 const route = config.routes[0];
 const stop = route.stops[0];
-const allOk = { checkin: 'ok', delivery: 'ok', storage: 'ok', temp: 'ok', proof: 'ok' };
+const allOk = { checkin: 'ok', glass: 'ok', reader: 'ok', temp: 'ok', proof: 'ok' };
 
 test('unanswered checklist items block completion', () => {
   const errs = validateVisit(config, stop, { checks: {}, photos: [] });
@@ -33,8 +33,8 @@ test('complete visit with photo passes', () => {
 test('overdue stop and route-unfinished reminders fire', () => {
   const at = parseTime('13:30', new Date());
   const r = evaluateReminders(config, () => null, at);
-  assert.ok(r.some((x) => x.ruleId === 'stop-overdue' && x.stopId === 'sunrise-diner'));
-  assert.ok(r.some((x) => x.ruleId === 'route-unfinished' && x.routeId === 'north'));
+  assert.ok(r.some((x) => x.ruleId === 'stop-overdue' && x.stopId === 'charlotte-rest-stop-drink'));
+  assert.ok(r.some((x) => x.ruleId === 'route-unfinished' && x.routeId === 'rest-stops'));
 });
 
 test('no overdue reminders early in the morning', () => {
@@ -44,11 +44,11 @@ test('no overdue reminders early in the morning', () => {
 
 test('follow-up reminder after an issue, and brief mentions it', () => {
   const now = parseTime('09:00', new Date());
-  const visit = { status: 'complete', completedAt: now.toISOString(), checks: { ...allOk, storage: 'issue' }, issueNotes: 'Wet floor', photos: [{}] };
-  const get = (rid, sid) => (rid === 'north' && sid === 'sunrise-diner' ? visit : null);
+  const visit = { status: 'complete', completedAt: now.toISOString(), checks: { ...allOk, glass: 'issue' }, issueNotes: 'Wet floor', photos: [{}] };
+  const get = (rid, sid) => (rid === 'rest-stops' && sid === 'charlotte-rest-stop-drink' ? visit : null);
   const r = evaluateReminders(config, get, now);
   assert.ok(r.some((x) => x.ruleId === 'follow-up'));
   const brief = buildBrief(config, get, r, now);
-  assert.match(brief, /Summary: 1 of 8 visits complete\. 1 issue reported/);
+  assert.match(brief, /Summary: 1 of 10 visits complete\. 1 issue reported/);
   assert.match(brief, /Driver note: Wet floor/);
 });

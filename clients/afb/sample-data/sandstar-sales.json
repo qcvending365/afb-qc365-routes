@@ -1,10 +1,10 @@
 {
   "_about": "FICTIONAL SandStar sales: the same purchases Nayax reports, seen by the AI cooler.",
   "sales": [
-    { "txId": "SST-77001", "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "qty": 2, "time": "07:10" },
-    { "txId": "SST-77002", "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "2-1", "sku": "AFB-SPT-BLU", "qty": 1, "time": "08:02" },
-    { "txId": "SST-77003", "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "1-2", "sku": "AFB-SPK-LEM", "qty": 1, "time": "08:40" },
-    { "txId": "SST-77004", "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "qty": 3, "time": "09:15" },
-    { "txId": "SST-77005", "vendorMachineId": "SS-POOL-0007", "vendorSlotId": "2-2", "sku": "AFB-SNK-TRL", "qty": 2, "time": "09:50" }
+    { "txId": "SST-77001", "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "qty": 2, "time": "07:10" },
+    { "txId": "SST-77002", "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "2-1", "sku": "AFB-SPT-BLU", "qty": 1, "time": "08:02" },
+    { "txId": "SST-77003", "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "1-2", "sku": "AFB-SPK-LEM", "qty": 1, "time": "08:40" },
+    { "txId": "SST-77004", "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "1-1", "sku": "AFB-WTR-500", "qty": 3, "time": "09:15" },
+    { "txId": "SST-77005", "vendorMachineId": "SS-KMRS-0007", "vendorSlotId": "2-2", "sku": "AFB-SNK-TRL", "qty": 2, "time": "09:50" }
   ]
 }

@@ -2,12 +2,12 @@
   "_about": "AFB machine and slot mapping. Seed copy; edits made in the admin screen are saved on the server in data/afb/mappings.json. All IDs below are fictional sample values.",
   "machines": [
     {
-      "afbMachineId": "AFB-POOL-01",
-      "name": "Pool Area Cooler",
-      "location": "Springfield Rec Center, pool deck (fictional)",
+      "afbMachineId": "AFB-KMRS-01",
+      "name": "Kings Mountain Drink Machine",
+      "location": "Kings Mountain Rest Stop (sample slots and vendor IDs)",
       "vendorMachineIds": {
         "nayax": "NX-48213",
-        "sandstar": "SS-POOL-0007"
+        "sandstar": "SS-KMRS-0007"
       },
       "salesReportingSource": "nayax",
       "slots": [

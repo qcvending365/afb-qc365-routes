@@ -6,8 +6,8 @@
 - After each screen change, focus moves to the new `h1` and the page title updates.
 - Header, main and skip-link landmarks.
 - Checklist items are native radio groups (`fieldset` + `legend`), so they're announced as "1. Checked in with the site contact, Done, radio button, 1 of 2".
-- Every button says what it does: "Take photo", "Remove photo 2", "Copy North Route link", "Open map for Riverside Cafe".
-- Status changes are announced politely ("Photo added. 2 photos total.", "Visit to Riverside Cafe completed.").
+- Every button says what it does: "Take photo", "Remove photo 2", "Copy I-85 Rest Stops link", "Open map for Ashley Park: Drink machine".
+- Status changes are announced politely ("Photo added. 2 photos total.", "Visit to Ashley Park: Drink machine completed.").
 - Validation errors appear in an alert box that takes focus. Each error is a button that jumps to the field to fix, and the list updates as items are fixed.
 - Photos have alt text. The driver can describe each photo, and the owner hears that description.
 - The plain-text brief is ordinary text in reading order, plus copy, share, download and **Read brief aloud** (the device's built-in speech, no account needed).
