@@ -115,6 +115,18 @@
           "label": "Planogram photos taken",
           "hint": "Photograph every shelf so the office can check placement and pricing.",
           "requiresPhoto": true
+        },
+        {
+          "id": "machine-photo",
+          "label": "Photo of the machine after stocking",
+          "hint": "Stand back so the whole front of the machine is in the photo.",
+          "requiresPhoto": true
+        },
+        {
+          "id": "stockroom-photo",
+          "label": "Photo of the stockroom after stocking",
+          "hint": "Take it once back stock is put away and tidy.",
+          "requiresPhoto": true
         }
       ]
     },
@@ -411,14 +423,24 @@
           "inside": "ok",
           "outside": "ok",
           "webs": "ok",
-          "planogram": "ok"
+          "planogram": "ok",
+          "machine-photo": "ok",
+          "stockroom-photo": "ok"
         },
         "issueNotes": "",
         "notes": "Restocked water and sports drinks.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: restocked drink machine at Charlotte Rest Stop"
+            "alt": "Sample photo: planogram, drink machine shelves at Charlotte Rest Stop"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: drink machine after stocking at Charlotte Rest Stop"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: stockroom after stocking at Charlotte Rest Stop"
           }
         ]
       },
@@ -435,14 +457,24 @@
           "inside": "ok",
           "outside": "ok",
           "webs": "ok",
-          "planogram": "ok"
+          "planogram": "ok",
+          "machine-photo": "ok",
+          "stockroom-photo": "ok"
         },
         "issueNotes": "Snack machine card reader is slow to respond. Took three taps.",
         "notes": "Reported by Roland.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: card reader on the Charlotte Rest Stop snack machine"
+            "alt": "Sample photo: planogram, snack machine shelves at Charlotte Rest Stop"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: snack machine after stocking at Charlotte Rest Stop"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: stockroom after stocking at Charlotte Rest Stop"
           }
         ]
       },
@@ -459,14 +491,24 @@
           "inside": "ok",
           "outside": "ok",
           "webs": "ok",
-          "planogram": "ok"
+          "planogram": "ok",
+          "machine-photo": "ok",
+          "stockroom-photo": "ok"
         },
         "issueNotes": "Need 2 cases of water and 1 case of sports drinks next visit. Pulled 3 juices past their date.",
         "notes": "Planogram photos taken.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
-            "alt": "Sample photo: restocked drink machine at West Charlotte High School"
+            "alt": "Sample photo: planogram, drink machine shelves at West Charlotte High School"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: drink machine after stocking at West Charlotte High School"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: stockroom after stocking at West Charlotte High School"
           }
         ]
       }

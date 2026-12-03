@@ -51,11 +51,13 @@ export function validateVisit(config, stop, visit) {
   });
   const issues = issuesIn(config, stop, visit);
   const needsPhoto = [];
-  items.forEach((item) => {
-    if (item.requiresPhoto && visit.checks?.[item.id] && photos.length === 0) {
-      needsPhoto.push(`Add a photo. It is required for “${item.label}”.`);
-    }
-  });
+  // Each answered item that requires a photo needs its own photo.
+  const photoItems = items.filter((item) => item.requiresPhoto && visit.checks?.[item.id]);
+  if (photoItems.length === 1 && photos.length === 0) {
+    needsPhoto.push(`Add a photo. It is required for “${photoItems[0].label}”.`);
+  } else if (photoItems.length > 1 && photos.length < photoItems.length) {
+    needsPhoto.push(`Add ${photoItems.length} photos, one for each: ${photoItems.map((i) => i.label).join('; ')}. ${photos.length} added so far.`);
+  }
   for (const rule of config.reminderRules || []) {
     if (rule.type === 'requirePhoto' && photos.length === 0) {
       if (rule.when === 'always' || (rule.when === 'onIssue' && issues.length)) needsPhoto.push(rule.message);

@@ -64,3 +64,15 @@ test('team workload counts each person\'s stops, busiest first, and names backup
   assert.match(lines, /Backup for every location: Nakia and Mel\./);
   assert.match(lines, /Most open stops right now: Nakia, with 4\. Mel can help\./);
 });
+
+test('each photo-required item needs its own photo', () => {
+  const m = config.routes.flatMap((r) => r.stops).find((s) => s.checklist === 'machine');
+  const items = config.checklists.machine.items;
+  const checks = Object.fromEntries(items.map((i) => [i.id, 'ok']));
+  const need = items.filter((i) => i.requiresPhoto).length;
+  assert.equal(need, 3);
+  const one = validateVisit(config, m, { checks, photos: [{ id: 'a' }] });
+  assert.equal(one.length, 1);
+  assert.match(one[0].text, /Add 3 photos, one for each: .*1 added so far\./);
+  assert.deepEqual(validateVisit(config, m, { checks, photos: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }), []);
+});
