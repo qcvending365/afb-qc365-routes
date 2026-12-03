@@ -1,0 +1,42 @@
+{
+  "clientId": "greenleaf",
+  "demo": true,
+  "demoNotice": "Example second client with fictional data. Saved on this device only.",
+  "brand": {
+    "name": "Greenleaf",
+    "appTitle": "Greenleaf Visits",
+    "tagline": "Example of reusing the app for another business",
+    "logo": "logo.svg",
+    "primary": "#1E5E2F",
+    "onPrimary": "#FFFFFF",
+    "accent": "#B7E07A",
+    "locale": "en-US"
+  },
+  "owner": { "name": "Ms. Rivera", "title": "Owner" },
+  "checklists": {
+    "lawn": {
+      "label": "Lawn visit",
+      "items": [
+        { "id": "mow", "label": "Lawn mowed" },
+        { "id": "edge", "label": "Edges trimmed" },
+        { "id": "gate", "label": "Gate closed and latched", "requiresPhoto": true }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "monday",
+      "name": "Monday Crew",
+      "driver": "Alex (demo)",
+      "stops": [
+        { "id": "a1", "name": "12 Birch Lane", "address": "12 Birch Lane, Fairview", "due": "10:00", "window": "9 to 10 AM", "checklist": "lawn" },
+        { "id": "a2", "name": "88 Cedar Way", "address": "88 Cedar Way, Fairview", "due": "12:00", "window": "11 AM to noon", "checklist": "lawn" }
+      ]
+    }
+  ],
+  "reminderRules": [
+    { "id": "photo-on-issue", "type": "requirePhoto", "when": "onIssue", "message": "Add a photo of the problem." },
+    { "id": "late", "type": "stopOverdue", "graceMinutes": 30, "audience": ["driver", "owner"], "message": "{stop} is late (due {due})." }
+  ],
+  "demoSeed": { "visits": [] }
+}

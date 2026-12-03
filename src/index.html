@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{APP_TITLE}}</title>
+  <meta name="theme-color" content="{{PRIMARY}}">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="brand/{{LOGO}}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+  <style>:root{--primary:{{PRIMARY}};--on-primary:{{ON_PRIMARY}};--accent:{{ACCENT}}}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip">Skip to main content</a>
+  <header>
+    <div class="topbar"><a href="#/" class="brand"><img src="brand/{{LOGO}}" alt="" width="36" height="36"><span>{{APP_TITLE}}</span></a></div>
+    <p class="demo-banner" id="demo-banner" hidden></p>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="app"><p class="loading">Loading…</p></div>
+  </main>
+  <div id="live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="panel">This app needs JavaScript turned on.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

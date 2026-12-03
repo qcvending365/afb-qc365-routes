@@ -1,0 +1,34 @@
+# Accessibility: what's built in, and how to test
+
+## Built in
+
+- One `h1` per screen, with `h2` and `h3` sections. Screen-reader users can jump by heading (VoiceOver rotor → Headings; TalkBack reading controls → Headings).
+- After each screen change, focus moves to the new `h1` and the page title updates.
+- Header, main and skip-link landmarks.
+- Checklist items are native radio groups (`fieldset` + `legend`), so they're announced as "1. Checked in with the site contact, Done, radio button, 1 of 2".
+- Every button says what it does: "Take photo", "Remove photo 2", "Copy North Route link", "Open map for Riverside Cafe".
+- Status changes are announced politely ("Photo added. 2 photos total.", "Visit to Riverside Cafe completed.").
+- Validation errors appear in an alert box that takes focus. Each error is a button that jumps to the field to fix, and the list updates as items are fixed.
+- Photos have alt text. The driver can describe each photo, and the owner hears that description.
+- The plain-text brief is ordinary text in reading order, plus copy, share, download and **Read brief aloud** (the device's built-in speech, no account needed).
+- Large touch targets (at least 56px), 18px base text, text zoom supported, colors checked for contrast (the validator enforces 4.5:1 on brand buttons), reduced-motion and Windows high-contrast support.
+- Automated check: axe-core reports no violations on the home, route, visit and owner screens.
+
+Automated checks cannot replace testing with real screen readers. Run the script below before go-live.
+
+## Test script (about 15 minutes per phone)
+
+**iPhone:** Settings → Accessibility → VoiceOver → On (or triple-click the side button if the Accessibility Shortcut is set up). Use Safari.
+**Android:** Settings → Accessibility → TalkBack → On. Use Chrome.
+
+1. Open a driver route link. Confirm the route name is read first and "Demo… saved on this device only" is reachable.
+2. Swipe through the stops. Each one should say its name, address, window and status.
+3. Open a stop. Navigate by headings: Stop details, Checklist, Issue details, Photos, Other notes.
+4. Choose **Complete visit** with nothing filled in. The error list should be read out. Activate an error and confirm focus jumps to that item.
+5. Answer every checklist item by double-tapping Done or Issue. Confirm the selection is announced.
+6. Choose **Take photo**. The camera opens. Take a photo and confirm "Photo added" is announced. Repeat with **Upload photo from phone**.
+7. Describe the photo, complete the visit, and confirm "Visit … completed" is read on the route screen.
+8. Open the owner view (`#/owner`). Navigate by headings. Read the brief with swipes, then try **Read brief aloud** and **Stop reading**.
+   Tip: with VoiceOver or TalkBack on, the device's speech and the screen reader can talk over each other. Pause the screen reader, or just read the brief with it.
+9. Expand a completed visit under Routes and confirm its photos have meaningful descriptions.
+10. Repeat with text size set to the largest (Settings → Display → Text Size) and confirm nothing is cut off.

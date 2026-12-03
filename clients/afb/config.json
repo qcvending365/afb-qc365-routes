@@ -1,0 +1,205 @@
+{
+  "clientId": "afb",
+  "demo": true,
+  "demoNotice": "Demo with fictional data. Visits and photos are saved on this device only. They do not sync to other phones.",
+  "brand": {
+    "name": "AFB",
+    "appTitle": "AFB Routes",
+    "tagline": "Driver visits and the owner's daily brief",
+    "logo": "logo.svg",
+    "primary": "#0B4F8A",
+    "onPrimary": "#FFFFFF",
+    "accent": "#F2B705",
+    "locale": "en-US",
+    "supportPhone": "555-0100"
+  },
+  "owner": {
+    "name": "Mr. Brown",
+    "title": "Owner"
+  },
+  "checklists": {
+    "standard": {
+      "label": "Standard visit",
+      "items": [
+        { "id": "checkin", "label": "Checked in with the site contact" },
+        { "id": "delivery", "label": "Delivery dropped off and counted" },
+        { "id": "storage", "label": "Storage area clean and dry" },
+        { "id": "temp", "label": "Cooler at 40°F or below" },
+        { "id": "proof", "label": "Proof-of-delivery photo taken", "requiresPhoto": true }
+      ]
+    },
+    "pickup": {
+      "label": "Pickup only",
+      "items": [
+        { "id": "checkin", "label": "Checked in with the site contact" },
+        { "id": "crates", "label": "Empty crates collected" },
+        { "id": "paperwork", "label": "Pickup slip signed" }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "north",
+      "name": "North Route",
+      "driver": "Dana (demo driver)",
+      "stops": [
+        {
+          "id": "sunrise-diner",
+          "name": "Sunrise Diner",
+          "address": "120 Maple Ave, Springfield",
+          "contact": "Pat Lee",
+          "phone": "555-0111",
+          "window": "7:00 to 8:00 AM",
+          "due": "08:00",
+          "checklist": "standard",
+          "notes": "Use the side door by the parking lot."
+        },
+        {
+          "id": "oak-street-school",
+          "name": "Oak Street School Kitchen",
+          "address": "45 Oak St, Springfield",
+          "contact": "Front office",
+          "phone": "555-0112",
+          "window": "8:00 to 9:00 AM",
+          "due": "09:00",
+          "checklist": "standard",
+          "notes": "Sign in at the front office first."
+        },
+        {
+          "id": "riverside-cafe",
+          "name": "Riverside Cafe",
+          "address": "9 River Rd, Springfield",
+          "contact": "Sam Ortiz",
+          "phone": "555-0113",
+          "window": "9:30 to 10:30 AM",
+          "due": "10:30",
+          "checklist": "standard",
+          "notes": ""
+        },
+        {
+          "id": "hilltop-market",
+          "name": "Hilltop Market",
+          "address": "300 Summit Blvd, Springfield",
+          "contact": "Receiving desk",
+          "phone": "555-0114",
+          "window": "11:00 AM to noon",
+          "due": "12:00",
+          "checklist": "pickup",
+          "notes": "Pickup only. Crates are by the loading dock."
+        }
+      ]
+    },
+    {
+      "id": "south",
+      "name": "South Route",
+      "driver": "Jordan (demo driver)",
+      "stops": [
+        {
+          "id": "harbor-bakery",
+          "name": "Harbor Bakery",
+          "address": "18 Dock St, Springfield",
+          "contact": "Lee Park",
+          "phone": "555-0121",
+          "window": "6:30 to 7:30 AM",
+          "due": "07:30",
+          "checklist": "standard",
+          "notes": "Back door. Ring the bell twice."
+        },
+        {
+          "id": "pine-senior-center",
+          "name": "Pine Senior Center",
+          "address": "77 Pine Ct, Springfield",
+          "contact": "Kitchen lead",
+          "phone": "555-0122",
+          "window": "8:30 to 9:30 AM",
+          "due": "09:30",
+          "checklist": "standard",
+          "notes": "Visitor parking is at the north entrance."
+        },
+        {
+          "id": "corner-grocery",
+          "name": "Corner Grocery",
+          "address": "2 Elm & 5th, Springfield",
+          "contact": "Manager on duty",
+          "phone": "555-0123",
+          "window": "10:00 to 11:00 AM",
+          "due": "11:00",
+          "checklist": "standard",
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "reminderRules": [
+    {
+      "id": "photo-on-issue",
+      "type": "requirePhoto",
+      "when": "onIssue",
+      "message": "Add at least one photo because you marked an issue."
+    },
+    {
+      "id": "note-on-issue",
+      "type": "requireNote",
+      "when": "onIssue",
+      "message": "Describe the issue in the issue details box."
+    },
+    {
+      "id": "stop-overdue",
+      "type": "stopOverdue",
+      "graceMinutes": 15,
+      "audience": ["driver", "owner"],
+      "severity": "warning",
+      "message": "{stop} on {route} is past its {due} delivery window."
+    },
+    {
+      "id": "route-unfinished",
+      "type": "routeIncompleteAfter",
+      "time": "13:00",
+      "audience": ["owner"],
+      "severity": "warning",
+      "message": "{route} still has {remaining} of {total} stops open after {time}."
+    },
+    {
+      "id": "follow-up",
+      "type": "followUpAfterIssue",
+      "days": 2,
+      "audience": ["owner"],
+      "severity": "info",
+      "message": "Follow up with {stop} by {date} about: {issues}."
+    },
+    {
+      "id": "draft-open",
+      "type": "draftNotSubmitted",
+      "minutes": 30,
+      "audience": ["driver", "owner"],
+      "severity": "info",
+      "message": "The visit to {stop} was started {minutes} minutes ago and is not marked complete."
+    }
+  ],
+  "demoSeed": {
+    "visits": [
+      {
+        "routeId": "south",
+        "stopId": "harbor-bakery",
+        "completedAt": "07:12",
+        "checks": { "checkin": "ok", "delivery": "ok", "storage": "issue", "temp": "ok", "proof": "ok" },
+        "issueNotes": "Back door lock is sticking. Staff had to open it from inside.",
+        "notes": "Delivered 6 crates.",
+        "photos": [
+          { "src": "brand/sample-photo.svg", "alt": "Sample photo: back door at Harbor Bakery" }
+        ]
+      },
+      {
+        "routeId": "north",
+        "stopId": "sunrise-diner",
+        "completedAt": "07:42",
+        "checks": { "checkin": "ok", "delivery": "ok", "storage": "ok", "temp": "ok", "proof": "ok" },
+        "issueNotes": "",
+        "notes": "All good. Pat says thanks.",
+        "photos": [
+          { "src": "brand/sample-photo.svg", "alt": "Sample photo: crates stacked at Sunrise Diner" }
+        ]
+      }
+    ]
+  }
+}

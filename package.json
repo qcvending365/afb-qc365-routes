@@ -1,0 +1,15 @@
+{
+  "name": "route-visits-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first driver visit and owner brief web app. Configured per client (first client: AFB).",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs dist",
+    "serve": "node scripts/serve.mjs dist",
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs && node --test"
+  }
+}

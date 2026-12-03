@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.DS_Store
+# Credentials never go in the repo. Keep them in your hosting provider's secret settings.
+.env
+.env.*
+*.pem
+*.key
