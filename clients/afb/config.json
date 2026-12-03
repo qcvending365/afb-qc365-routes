@@ -92,24 +92,24 @@
     {
       "id": "rest-stops",
       "name": "I-85 Rest Stops",
-      "driver": "Woody",
+      "driver": "Mel",
       "stops": [
         {
           "id": "charlotte-rest-stop-drink",
           "name": "Charlotte Rest Stop: Drink machine",
           "address": "Charlotte Rest Stop, Charlotte, NC",
-          "contact": "Site attendant",
+          "contact": "Roland (stationed on site)",
           "phone": "",
           "window": "6:30 to 7:30 AM",
           "due": "07:30",
           "checklist": "machine",
-          "notes": "Sample note: check in with the attendant before opening the machines."
+          "notes": "Roland is stationed here. Check in with Roland before opening the machines."
         },
         {
           "id": "charlotte-rest-stop-snack",
           "name": "Charlotte Rest Stop: Snack machine",
           "address": "Charlotte Rest Stop, Charlotte, NC",
-          "contact": "Site attendant",
+          "contact": "Roland (stationed on site)",
           "phone": "",
           "window": "6:30 to 7:45 AM",
           "due": "07:45",
@@ -120,19 +120,19 @@
           "id": "kings-mountain-rest-stop-drink",
           "name": "Kings Mountain Rest Stop: Drink machine",
           "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
-          "contact": "Site attendant",
+          "contact": "Woody (stationed on site)",
           "phone": "",
           "window": "8:30 to 9:30 AM",
           "due": "09:30",
           "checklist": "machine",
-          "notes": "Stock counts on this machine sync to Nayax and SandStar (sample data).",
+          "notes": "Woody is stationed here. Stock counts on this machine sync to Nayax and SandStar (sample data).",
           "machineId": "AFB-KMRS-01"
         },
         {
           "id": "kings-mountain-rest-stop-snack",
           "name": "Kings Mountain Rest Stop: Snack machine",
           "address": "Kings Mountain Rest Stop, Kings Mountain, NC",
-          "contact": "Site attendant",
+          "contact": "Woody (stationed on site)",
           "phone": "",
           "window": "8:30 to 9:45 AM",
           "due": "09:45",
@@ -144,7 +144,7 @@
     {
       "id": "charlotte",
       "name": "Charlotte City",
-      "driver": "Roland",
+      "driver": "Nakia",
       "stops": [
         {
           "id": "west-charlotte-hs-drink",

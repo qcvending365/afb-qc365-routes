@@ -65,10 +65,10 @@
     }
   },
   "responsibilities": {
-    "manualEntry": "Mel (office)",
+    "manualEntry": "Office",
     "mapping": "Nakia (admin)",
     "review": "Mr. Brown",
-    "syncCheck": "Mel (office)"
+    "syncCheck": "Office"
   },
   "sync": {
     "autoRetrySeconds": 30,
