@@ -17,6 +17,17 @@
     "name": "Mr. Brown",
     "title": "Owner"
   },
+  "team": {
+    "backupForAll": [
+      "Nakia",
+      "Mel"
+    ],
+    "backupFor": "Mr. Brown",
+    "trainees": [
+      "Bri"
+    ],
+    "note": "Nakia and Mel back up Mr. Brown and can cover any location. Work is split so no one person carries too much."
+  },
   "checklists": {
     "standard": {
       "label": "Standard visit",
@@ -145,6 +156,7 @@
       "id": "rest-stops",
       "name": "I-85 Rest Stops supply run",
       "driver": "Mel",
+      "backup": "Nakia",
       "stops": [
         {
           "id": "charlotte-rest-stop",
@@ -174,6 +186,7 @@
       "id": "charlotte-rest-stop",
       "name": "Charlotte Rest Stop (on site)",
       "driver": "Roland",
+      "backup": "Mel or Nakia",
       "stops": [
         {
           "id": "drink",
@@ -203,6 +216,7 @@
       "id": "kings-mountain-rest-stop",
       "name": "Kings Mountain Rest Stop (on site)",
       "driver": "Woody",
+      "backup": "Mel or Nakia",
       "stops": [
         {
           "id": "drink",
@@ -232,7 +246,8 @@
     {
       "id": "charlotte",
       "name": "Charlotte City",
-      "driver": "Nakia (Bri training as backup)",
+      "driver": "Nakia",
+      "backup": "Mel, with Bri in training",
       "stops": [
         {
           "id": "west-charlotte-hs-drink",
@@ -283,7 +298,8 @@
     {
       "id": "ashley-park",
       "name": "Ashley Park",
-      "driver": "Daniel (Nakia or Mel when needed)",
+      "driver": "Daniel",
+      "backup": "Nakia or Mel",
       "stops": [
         {
           "id": "drink",

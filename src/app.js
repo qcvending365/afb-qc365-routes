@@ -1,5 +1,5 @@
 import { createStore } from './store.js';
-import { evaluateReminders, validateVisit, checklistFor, issuesIn, fmtTime, fmtDay, parseTime } from './rules.js';
+import { evaluateReminders, validateVisit, checklistFor, issuesIn, fmtTime, fmtDay, parseTime, teamWorkload } from './rules.js';
 import { buildBrief } from './brief.js';
 import { api } from './api.js';
 import { esc, plural, whenText } from './ui.js';
@@ -147,6 +147,43 @@ function go(hash, message) {
   if (location.hash === hash) render(); else location.hash = hash;
 }
 
+/* ---------- display settings (per phone) ---------- */
+const DISPLAY_KEY = 'routes:display';
+const TEXT_SIZES = [['normal', 'Normal (follows iPhone text size)'], ['large', 'Large'], ['xlarge', 'Extra large']];
+function loadDisplay() {
+  try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
+}
+function applyDisplay(d = loadDisplay()) {
+  const root = document.documentElement;
+  root.dataset.text = TEXT_SIZES.some(([k]) => k === d.text) ? d.text : 'normal';
+  if (d.contrast) root.dataset.contrast = 'high'; else delete root.dataset.contrast;
+}
+function saveDisplay(patch) {
+  const d = { ...loadDisplay(), ...patch };
+  try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(d)); } catch { /* private mode: still applies for this visit */ }
+  applyDisplay(d);
+  for (const b of document.querySelectorAll('[data-action="text-size"]')) b.setAttribute('aria-pressed', String(b.dataset.size === document.documentElement.dataset.text));
+  for (const b of document.querySelectorAll('[data-action="contrast"]')) b.setAttribute('aria-pressed', String(Boolean(d.contrast)));
+}
+function displayControls() {
+  const d = loadDisplay();
+  const size = d.text || 'normal';
+  const chosen = Boolean(d.text || d.contrast);
+  const now = `${TEXT_SIZES.find(([k]) => k === size)[1].replace(' (follows iPhone text size)', '')} text${d.contrast ? ', high contrast' : ''}`;
+  return `
+    <details class="panel display"${chosen ? '' : ' open'}>
+      <summary>Display settings: ${esc(now)}</summary>
+      <div>
+        <p class="muted">Saved on this phone. Normal follows the iPhone's own Text Size setting and works with Zoom.</p>
+        <div class="btn-row" role="group" aria-label="Text size">
+          ${TEXT_SIZES.map(([k, label]) => `<button class="btn small" type="button" data-action="text-size" data-size="${k}" aria-pressed="${size === k}">${esc(label.replace(' (follows iPhone text size)', ''))} text</button>`).join('')}
+        </div>
+        <button class="btn small" type="button" data-action="contrast" aria-pressed="${Boolean(d.contrast)}">High contrast</button>
+      </div>
+    </details>`;
+}
+function backupText(r) { return r.backup ? `Backup: ${r.backup}` : ''; }
+
 /* ---------- views ---------- */
 function reminderList(list, emptyText) {
   if (!list.length) return emptyText ? `<p class="muted">${esc(emptyText)}</p>` : '';
@@ -164,7 +201,8 @@ function viewHome() {
         const done = r.stops.filter((s) => getVisit(r.id, s.id)?.status === 'complete').length;
         return `<li><a class="stop-link" href="#/route/${encodeURIComponent(r.id)}">
           <span class="name">${esc(r.name)}</span>
-          <span class="meta">${esc(r.driver || '')}${r.driver ? '. ' : ''}${done} of ${r.stops.length} visits complete</span></a></li>`;
+          <span class="meta">${esc(r.driver || '')}${r.driver ? '. ' : ''}${done} of ${r.stops.length} visits complete</span>
+          ${r.backup ? `<span class="meta">${esc(backupText(r))}</span>` : ''}</a></li>`;
       }).join('')}
     </ul>
     <h2>Owner</h2>
@@ -183,6 +221,7 @@ function viewRoute(routeId) {
   return `
     <h1>${esc(route.name)}</h1>
     <p class="lead">${esc(route.driver || '')}${route.driver ? '. ' : ''}${esc(fmtDay(now(), config.brand.locale))}</p>
+    ${route.backup ? `<p>${esc(backupText(route))}. Ask your backup if you fall behind.</p>` : ''}
     <p><strong>${done} of ${route.stops.length} visits complete.</strong></p>
     <div class="progress" aria-hidden="true"><span style="width:${pct}%"></span></div>
     ${mine.length ? `<h2>Reminders</h2>${reminderList(mine)}` : ''}
@@ -321,6 +360,7 @@ function viewOwner() {
   return `
     <h1>Owner view: ${esc(config.owner.name)}</h1>
     <p class="lead">${esc(fmtDay(now(), config.brand.locale))}</p>
+    ${displayControls()}
 
     <section aria-labelledby="h-glance">
       <h2 id="h-glance">Today at a glance</h2>
@@ -329,6 +369,15 @@ function viewOwner() {
         <li>${plural(issueStops.length, 'stop')} with issues</li>
         <li>${plural(rems.length, 'reminder')}</li>
       </ul>
+    </section>
+
+    <section aria-labelledby="h-team">
+      <h2 id="h-team">Team today</h2>
+      ${config.team?.note ? `<p>${esc(config.team.note)}</p>` : ''}
+      <ul class="team">
+        ${teamWorkload(config, getVisit).map((p) => `<li><strong>${esc(p.name)}</strong>: ${p.done} of ${p.total} done, ${p.open} open<span class="meta">${esc(p.routes.join(', '))}</span></li>`).join('')}
+      </ul>
+      ${config.team?.backupForAll?.length ? `<p><strong>Backup for every location:</strong> ${esc(config.team.backupForAll.join(' and '))}${config.team.trainees?.length ? `. In training: ${esc(config.team.trainees.join(', '))}` : ''}.</p>` : ''}
     </section>
 
     <section aria-labelledby="h-brief">
@@ -364,6 +413,7 @@ function viewOwner() {
       <h2 id="h-routes">Routes</h2>
       ${config.routes.map((r) => `
         <h3>${esc(r.name)}${r.driver ? `, ${esc(r.driver)}` : ''}</h3>
+        ${r.backup ? `<p class="muted">${esc(backupText(r))}</p>` : ''}
         ${r.stops.map((s) => {
           const st = stopStatus(r, s);
           const v = getVisit(r.id, s.id);
@@ -645,6 +695,8 @@ app.addEventListener('click', async (e) => {
   if (!btn) return;
   const a = btn.dataset.action;
   if (a === 'pick') $(`#${btn.dataset.input}`).click();
+  if (a === 'text-size') { saveDisplay({ text: btn.dataset.size }); announce(`${btn.textContent.trim()} on.`); }
+  if (a === 'contrast') { const on = !loadDisplay().contrast; saveDisplay({ contrast: on }); announce(`High contrast ${on ? 'on' : 'off'}.`); }
   if (a === 'focus') { const t = document.getElementById(btn.dataset.target); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } }
   if (a === 'remove-photo') {
     const form = $('#visit-form');
@@ -805,6 +857,7 @@ function viewAdmin() {
 
 /* ---------- boot ---------- */
 async function init() {
+  applyDisplay();
   const at = new URLSearchParams(location.search).get('at');
   if (at && /^\d{1,2}:\d{2}$/.test(at)) sessionStorage.setItem('demo-at', at);
   try {

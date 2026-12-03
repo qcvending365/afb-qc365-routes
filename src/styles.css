@@ -170,3 +170,46 @@ select { width: 100%; font: inherit; min-height: 3.25rem; padding: 0.5rem 0.75re
 
 .sync-card dl.facts { grid-template-columns: 1fr; gap: 0; }
 .sync-card dl.facts dd { margin-bottom: 0.5rem; }
+
+/* Team workload */
+.team { list-style: none; padding: 0; margin: 0; }
+.team li { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0.5rem 0; }
+.team .meta { display: block; color: var(--muted); font-size: 1rem; }
+
+/* Display settings for low vision. "Normal" follows the iPhone's own Text Size setting. */
+@supports (font: -apple-system-body) {
+  html[data-text="normal"], html:not([data-text]) { font: -apple-system-body; }
+}
+html[data-text="large"] { font-size: 125%; }
+html[data-text="xlarge"] { font-size: 150%; }
+.display { padding: 0; }
+.display summary { font-weight: 700; }
+.display .btn[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.display .btn[aria-pressed="true"]::before { content: "✓"; }
+html[data-text="xlarge"] .count-row { grid-template-columns: 1fr; }
+html[data-text="xlarge"] .seg { flex-direction: column; }
+html[data-text="xlarge"] dl.facts { grid-template-columns: 1fr; }
+
+/* High contrast: yellow and white on black */
+html[data-contrast="high"] {
+  --text: #ffffff; --muted: #ffffff; --bg: #000000; --card: #000000; --border: #ffffff;
+  --ok: #7dffa0; --ok-bg: #000000; --issue: #ff9e9e; --issue-bg: #000000; --warn-bg: #000000;
+  --focus: #00e5ff; --primary: #ffd400; --on-primary: #000000;
+}
+html[data-contrast="high"] .topbar { border-bottom: 2px solid #ffd400; }
+html[data-contrast="high"] .badge.open,
+html[data-contrast="high"] .seg label,
+html[data-contrast="high"] textarea,
+html[data-contrast="high"] input,
+html[data-contrast="high"] select,
+html[data-contrast="high"] .last-known,
+html[data-contrast="high"] .copy-text,
+html[data-contrast="high"] .reminders li,
+html[data-contrast="high"] .flash,
+html[data-contrast="high"] .skip-link,
+html[data-contrast="high"] .demo-banner,
+html[data-contrast="high"] .photo-grid img { background: #000000; color: #ffffff; border-color: #ffffff; }
+html[data-contrast="high"] .reminders li { border: 2px solid #ffffff; border-left: 8px solid #ffd400; }
+html[data-contrast="high"] .badge.draft, html[data-contrast="high"] .badge.warn { color: #ffd400; background: #000000; }
+html[data-contrast="high"] .progress { background: #333333; border: 1px solid #ffffff; }
+html[data-contrast="high"] .demo-banner { border-bottom: 2px solid #ffd400; }

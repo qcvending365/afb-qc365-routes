@@ -1,5 +1,5 @@
 // Builds the owner's plain-text brief. Pure function, no DOM.
-import { checklistFor, issuesIn, fmtTime, fmtDay } from './rules.js';
+import { checklistFor, issuesIn, fmtTime, fmtDay, teamLines } from './rules.js';
 
 /**
  * Stock and sync part of the brief, from the server's /api/brief-data.
@@ -111,6 +111,9 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
   }
   lines.push('');
   lines.push(`Summary: ${done} of ${total} visits complete. ${issueCount} issue${issueCount === 1 ? '' : 's'} reported. ${owner.length} reminder${owner.length === 1 ? '' : 's'}.`);
+  lines.push('');
+  lines.push('Team today:');
+  lines.push(teamLines(config, getVisit).join('\n'));
   lines.push('');
   const stock = stockReport ? stockBrief(stockReport, locale) : null;
   if (stock) {

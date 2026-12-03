@@ -129,3 +129,33 @@ export function evaluateReminders(config, getVisit, now) {
   }
   return out;
 }
+
+/** Stops per person today, from each route's driver. Busiest (most open stops) first. */
+export function teamWorkload(config, getVisit) {
+  const people = new Map();
+  for (const route of config.routes) {
+    const name = route.driver || 'Unassigned';
+    const p = people.get(name) || { name, total: 0, done: 0, open: 0, routes: [] };
+    p.routes.push(route.name);
+    for (const s of route.stops) {
+      p.total++;
+      if (getVisit(route.id, s.id)?.status === 'complete') p.done++; else p.open++;
+    }
+    people.set(name, p);
+  }
+  return [...people.values()].sort((a, b) => b.open - a.open || a.name.localeCompare(b.name));
+}
+
+/** Team lines for the brief and the owner view: workload, who backs up, and who is carrying the most. */
+export function teamLines(config, getVisit) {
+  const load = teamWorkload(config, getVisit);
+  const lines = load.map((p) => `- ${p.name}: ${p.done} of ${p.total} visits done, ${p.open} open (${p.routes.join(', ')}).`);
+  const backups = config.team?.backupForAll || [];
+  if (backups.length) lines.push(`- Backup for every location: ${backups.join(' and ')}.`);
+  const [top, next] = load;
+  if (top && top.open >= 3 && (!next || top.open > next.open)) {
+    const helpers = backups.filter((b) => b !== top.name);
+    lines.push(`- Most open stops right now: ${top.name}, with ${top.open}.${helpers.length ? ` ${helpers.join(' or ')} can help.` : ''}`);
+  }
+  return lines;
+}

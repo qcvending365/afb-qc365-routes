@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateVisit, evaluateReminders, parseTime } from '../src/rules.js';
+import { validateVisit, evaluateReminders, parseTime, teamWorkload, teamLines } from '../src/rules.js';
 import { buildBrief } from '../src/brief.js';
 
 const config = JSON.parse(readFileSync(new URL('../clients/afb/config.json', import.meta.url)));
@@ -53,4 +53,14 @@ test('follow-up reminder after an issue, and brief mentions it', () => {
   const brief = buildBrief(config, get, r, now);
   assert.match(brief, /Summary: 1 of 12 visits complete\. 1 issue reported/);
   assert.match(brief, /Driver note: Wet floor/);
+});
+
+test('team workload counts each person\'s stops, busiest first, and names backups', () => {
+  const load = teamWorkload(config, () => null);
+  const total = config.routes.reduce((n, r) => n + r.stops.length, 0);
+  assert.equal(load.reduce((n, p) => n + p.total, 0), total);
+  assert.ok(load.every((p, i) => i === 0 || load[i - 1].open >= p.open));
+  const lines = teamLines(config, () => null).join('\n');
+  assert.match(lines, /Backup for every location: Nakia and Mel\./);
+  assert.match(lines, /Most open stops right now: Nakia, with 4\. Mel can help\./);
 });
