@@ -72,31 +72,74 @@
         }
       ]
     },
-    "machine": {
-      "label": "Machine service",
+    "supply": {
+      "label": "Supply drop and site check",
+      "items": [
+        {
+          "id": "checkin",
+          "label": "Checked in with the on-site attendant"
+        },
+        {
+          "id": "dropoff",
+          "label": "Product dropped off and counted"
+        },
+        {
+          "id": "backstock",
+          "label": "Back stock area clean and organized"
+        },
+        {
+          "id": "issues",
+          "label": "Reviewed issues reported by the attendant"
+        },
+        {
+          "id": "proof",
+          "label": "Photo of the dropped-off product",
+          "requiresPhoto": true
+        }
+      ]
+    },
+    "machine-drink": {
+      "label": "Drink or cooler machine service",
       "items": [
         {
           "id": "filled",
-          "label": "Every slot filled, no holes"
+          "label": "Restocked, every slot filled, no holes"
         },
         {
           "id": "prices",
           "label": "Prices and item placement double-checked"
         },
         {
+          "id": "reader",
+          "label": "Card reader accepts a test tap"
+        },
+        {
+          "id": "change",
+          "label": "Change available in the coin changer",
+          "category": "change",
+          "hint": "Fixed: you refilled it. Can't fix: change is low and needs a refill. Card-only machine: mark Done."
+        },
+        {
+          "id": "temp",
+          "label": "Cooler at 40°F or below",
+          "hint": "Check the machine's temperature display or a thermometer."
+        },
+        {
           "id": "needed",
           "label": "Needed stock",
-          "hint": "Mark Issue and list what to order. Mark Done if nothing is needed."
+          "category": "stock",
+          "hint": "Done: nothing needed. Can't fix: list what to order."
         },
         {
           "id": "dates",
           "label": "Expiring or out-of-date stock",
-          "hint": "Mark Issue and list anything close to or past its date. Pull anything expired. Mark Done if all dates are good."
+          "category": "stock",
+          "hint": "Pull anything expired. Can't fix: list items close to or past their date."
         },
         {
           "id": "issues",
           "label": "Machine or site issues",
-          "hint": "Mark Issue and describe it, for example a jammed coil or a card reader that won't tap. Mark Done if there are none."
+          "hint": "For example a jammed coil or a broken bill acceptor. Done if there are none."
         },
         {
           "id": "inside",
@@ -130,28 +173,72 @@
         }
       ]
     },
-    "supply": {
-      "label": "Supply drop and site check",
+    "machine-snack": {
+      "label": "Snack machine service",
       "items": [
         {
-          "id": "checkin",
-          "label": "Checked in with the on-site attendant"
+          "id": "filled",
+          "label": "Restocked, every slot filled, no holes"
         },
         {
-          "id": "dropoff",
-          "label": "Product dropped off and counted"
+          "id": "prices",
+          "label": "Prices and item placement double-checked"
         },
         {
-          "id": "backstock",
-          "label": "Back stock area clean and organized"
+          "id": "reader",
+          "label": "Card reader accepts a test tap"
+        },
+        {
+          "id": "change",
+          "label": "Change available in the coin changer",
+          "category": "change",
+          "hint": "Fixed: you refilled it. Can't fix: change is low and needs a refill. Card-only machine: mark Done."
+        },
+        {
+          "id": "needed",
+          "label": "Needed stock",
+          "category": "stock",
+          "hint": "Done: nothing needed. Can't fix: list what to order."
+        },
+        {
+          "id": "dates",
+          "label": "Expiring or out-of-date stock",
+          "category": "stock",
+          "hint": "Pull anything expired. Can't fix: list items close to or past their date."
         },
         {
           "id": "issues",
-          "label": "Reviewed issues reported by the attendant"
+          "label": "Machine or site issues",
+          "hint": "For example a jammed coil or a broken bill acceptor. Done if there are none."
         },
         {
-          "id": "proof",
-          "label": "Photo of the dropped-off product",
+          "id": "inside",
+          "label": "Inside of machine wiped down"
+        },
+        {
+          "id": "outside",
+          "label": "Outside of machine wiped down, glass included"
+        },
+        {
+          "id": "webs",
+          "label": "Spiderwebs and cobwebs cleared"
+        },
+        {
+          "id": "planogram",
+          "label": "Planogram photos taken",
+          "hint": "Photograph every shelf so the office can check placement and pricing.",
+          "requiresPhoto": true
+        },
+        {
+          "id": "machine-photo",
+          "label": "Photo of the machine after stocking",
+          "hint": "Stand back so the whole front of the machine is in the photo.",
+          "requiresPhoto": true
+        },
+        {
+          "id": "stockroom-photo",
+          "label": "Photo of the stockroom after stocking",
+          "hint": "Take it once back stock is put away and tidy.",
           "requiresPhoto": true
         }
       ]
@@ -202,7 +289,7 @@
           "phone": "",
           "window": "7:30 to 8:30 AM",
           "due": "08:30",
-          "checklist": "machine",
+          "checklist": "machine-drink",
           "notes": ""
         },
         {
@@ -213,7 +300,7 @@
           "phone": "",
           "window": "7:30 to 8:45 AM",
           "due": "08:45",
-          "checklist": "machine",
+          "checklist": "machine-snack",
           "notes": ""
         }
       ]
@@ -232,7 +319,7 @@
           "phone": "",
           "window": "9:30 to 10:15 AM",
           "due": "10:15",
-          "checklist": "machine",
+          "checklist": "machine-drink",
           "notes": "Stock counts on this machine sync to Nayax and SandStar (sample data).",
           "machineId": "AFB-KMRS-01"
         },
@@ -244,7 +331,7 @@
           "phone": "",
           "window": "9:30 to 10:30 AM",
           "due": "10:30",
-          "checklist": "machine",
+          "checklist": "machine-snack",
           "notes": ""
         }
       ]
@@ -263,7 +350,7 @@
           "phone": "",
           "window": "7:00 to 8:00 AM",
           "due": "08:00",
-          "checklist": "machine",
+          "checklist": "machine-drink",
           "notes": "Sample note: sign in at the front office first."
         },
         {
@@ -274,7 +361,7 @@
           "phone": "",
           "window": "7:00 to 8:15 AM",
           "due": "08:15",
-          "checklist": "machine",
+          "checklist": "machine-snack",
           "notes": ""
         },
         {
@@ -285,7 +372,7 @@
           "phone": "",
           "window": "1:00 to 2:00 PM",
           "due": "14:00",
-          "checklist": "machine",
+          "checklist": "machine-drink",
           "notes": "Sample note: service before opening."
         },
         {
@@ -296,7 +383,7 @@
           "phone": "",
           "window": "1:00 to 2:15 PM",
           "due": "14:15",
-          "checklist": "machine",
+          "checklist": "machine-snack",
           "notes": ""
         }
       ]
@@ -315,7 +402,7 @@
           "phone": "",
           "window": "10:00 to 11:00 AM",
           "due": "11:00",
-          "checklist": "machine",
+          "checklist": "machine-drink",
           "notes": ""
         },
         {
@@ -326,7 +413,7 @@
           "phone": "",
           "window": "10:00 to 11:15 AM",
           "due": "11:15",
-          "checklist": "machine",
+          "checklist": "machine-snack",
           "notes": ""
         }
       ]
@@ -337,13 +424,13 @@
       "id": "photo-on-issue",
       "type": "requirePhoto",
       "when": "onIssue",
-      "message": "Add at least one photo because you marked an issue."
+      "message": "Add at least one photo because you marked an item Can't fix."
     },
     {
       "id": "note-on-issue",
       "type": "requireNote",
       "when": "onIssue",
-      "message": "Describe the issue in the issue details box."
+      "message": "Describe what you fixed, or what still needs follow-up, in the details box."
     },
     {
       "id": "stop-overdue",
@@ -391,6 +478,43 @@
   "demoSeed": {
     "visits": [
       {
+        "routeId": "ashley-park",
+        "stopId": "snack",
+        "daysAgo": 1,
+        "completedAt": "10:40",
+        "checks": {
+          "filled": "ok",
+          "prices": "ok",
+          "reader": "ok",
+          "change": "ok",
+          "needed": "ok",
+          "dates": "ok",
+          "issues": "followup",
+          "inside": "ok",
+          "outside": "ok",
+          "webs": "ok",
+          "planogram": "ok",
+          "machine-photo": "ok",
+          "stockroom-photo": "ok"
+        },
+        "issueNotes": "Coil in slot B4 is jammed. Could not free it; needs a part.",
+        "notes": "",
+        "photos": [
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: planogram, snack machine shelves at Ashley Park"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: snack machine after stocking at Ashley Park"
+          },
+          {
+            "src": "brand/sample-photo.svg",
+            "alt": "Sample photo: stockroom after stocking at Ashley Park"
+          }
+        ]
+      },
+      {
         "routeId": "rest-stops",
         "stopId": "charlotte-rest-stop",
         "completedAt": "07:14",
@@ -417,6 +541,9 @@
         "checks": {
           "filled": "ok",
           "prices": "ok",
+          "reader": "ok",
+          "change": "fixed",
+          "temp": "ok",
           "needed": "ok",
           "dates": "ok",
           "issues": "ok",
@@ -427,8 +554,8 @@
           "machine-photo": "ok",
           "stockroom-photo": "ok"
         },
-        "issueNotes": "",
-        "notes": "Restocked water and sports drinks.",
+        "issueNotes": "Change was low. Refilled the coin changer.",
+        "notes": "",
         "photos": [
           {
             "src": "brand/sample-photo.svg",
@@ -451,9 +578,11 @@
         "checks": {
           "filled": "ok",
           "prices": "ok",
+          "reader": "followup",
+          "change": "ok",
           "needed": "ok",
           "dates": "ok",
-          "issues": "issue",
+          "issues": "ok",
           "inside": "ok",
           "outside": "ok",
           "webs": "ok",
@@ -461,7 +590,7 @@
           "machine-photo": "ok",
           "stockroom-photo": "ok"
         },
-        "issueNotes": "Snack machine card reader is slow to respond. Took three taps.",
+        "issueNotes": "Card reader is slow to respond. Took three taps. Restarting it did not help.",
         "notes": "Reported by Roland.",
         "photos": [
           {
@@ -485,8 +614,11 @@
         "checks": {
           "filled": "ok",
           "prices": "ok",
-          "needed": "issue",
-          "dates": "issue",
+          "reader": "ok",
+          "change": "followup",
+          "temp": "ok",
+          "needed": "followup",
+          "dates": "ok",
           "issues": "ok",
           "inside": "ok",
           "outside": "ok",
@@ -495,8 +627,8 @@
           "machine-photo": "ok",
           "stockroom-photo": "ok"
         },
-        "issueNotes": "Need 2 cases of water and 1 case of sports drinks next visit. Pulled 3 juices past their date.",
-        "notes": "Planogram photos taken.",
+        "issueNotes": "Need 2 cases of water and 1 case of sports drinks next visit. Change is low and I had no coins to refill it.",
+        "notes": "Pulled 3 juices past their date.",
         "photos": [
           {
             "src": "brand/sample-photo.svg",

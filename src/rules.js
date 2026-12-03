@@ -34,9 +34,46 @@ export function checklistFor(config, stop) {
   return list ? list.items : [];
 }
 
+/** Answers: 'ok' (Done), 'fixed' (found a problem and fixed it), 'followup' (can't fix, needs follow-up).
+ *  'issue' is the older name for 'followup' and is read the same way. */
+export const ANSWERS = [['ok', 'Done'], ['fixed', 'Fixed'], ['followup', "Can't fix"]];
+export const isFollowUp = (a) => a === 'followup' || a === 'issue';
+export function answerLabel(a) {
+  if (isFollowUp(a)) return "Can't fix, needs follow-up";
+  if (a === 'fixed') return 'Fixed';
+  if (a === 'ok') return 'Done';
+  return 'Not answered';
+}
+
+/** Items left open: marked "Can't fix". */
 export function issuesIn(config, stop, visit) {
   if (!visit) return [];
-  return checklistFor(config, stop).filter((i) => visit.checks?.[i.id] === 'issue');
+  return checklistFor(config, stop).filter((i) => isFollowUp(visit.checks?.[i.id]));
+}
+/** Items where a problem was found and fixed on the spot. */
+export function fixedIn(config, stop, visit) {
+  if (!visit) return [];
+  return checklistFor(config, stop).filter((i) => visit.checks?.[i.id] === 'fixed');
+}
+
+/**
+ * Open follow-up issues across every saved day, oldest first. An issue stays open until resolved.
+ * visits: array of visit records; resolved: { "<visitId>:<itemId>": { at, by } }.
+ */
+export function openIssues(config, visits, resolved = {}) {
+  const out = [];
+  for (const v of visits) {
+    if (v.status !== 'complete') continue;
+    const route = config.routes.find((r) => r.id === v.routeId);
+    const stop = route?.stops.find((s) => s.id === v.stopId);
+    if (!stop) continue;
+    for (const item of issuesIn(config, stop, v)) {
+      const key = `${v.id}:${item.id}`;
+      if (resolved[key]) continue;
+      out.push({ key, route, stop, item, visit: v, since: v.completedAt, note: v.issueNotes || '' });
+    }
+  }
+  return out.sort((a, b) => String(a.since).localeCompare(String(b.since)));
 }
 
 /** Blocking checks before a visit can be marked complete. Returns [{ text, target }]. */
@@ -50,6 +87,7 @@ export function validateVisit(config, stop, visit) {
     }
   });
   const issues = issuesIn(config, stop, visit);
+  const fixed = fixedIn(config, stop, visit);
   const needsPhoto = [];
   // Each answered item that requires a photo needs its own photo.
   const photoItems = items.filter((item) => item.requiresPhoto && visit.checks?.[item.id]);
@@ -62,7 +100,7 @@ export function validateVisit(config, stop, visit) {
     if (rule.type === 'requirePhoto' && photos.length === 0) {
       if (rule.when === 'always' || (rule.when === 'onIssue' && issues.length)) needsPhoto.push(rule.message);
     }
-    if (rule.type === 'requireNote' && rule.when === 'onIssue' && issues.length && !String(visit.issueNotes || '').trim()) {
+    if (rule.type === 'requireNote' && rule.when === 'onIssue' && (issues.length || fixed.length) && !String(visit.issueNotes || '').trim()) {
       errors.push({ text: rule.message, target: 'issue-notes' });
     }
   }

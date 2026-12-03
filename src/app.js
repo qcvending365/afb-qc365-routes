@@ -1,5 +1,5 @@
 import { createStore } from './store.js';
-import { evaluateReminders, validateVisit, checklistFor, issuesIn, fmtTime, fmtDay, parseTime, teamWorkload } from './rules.js';
+import { evaluateReminders, validateVisit, checklistFor, issuesIn, fixedIn, openIssues, answerLabel, isFollowUp, ANSWERS, fmtTime, fmtDay, parseTime, teamWorkload } from './rules.js';
 import { buildBrief } from './brief.js';
 import { api } from './api.js';
 import { esc, plural, whenText } from './ui.js';
@@ -47,11 +47,12 @@ function seedIfNeeded() {
   const cutoff = new Date(now()); cutoff.setDate(cutoff.getDate() - 14);
   for (const [k, v] of Object.entries(state.visits)) if (new Date(v.date) < cutoff) delete state.visits[k];
   for (const s of config.demoSeed?.visits || []) {
-    const k = visitKey(s.routeId, s.stopId);
+    const day = new Date(now()); day.setDate(day.getDate() - (s.daysAgo || 0));
+    const k = `${todayKey(day)}:${s.routeId}:${s.stopId}`;
     if (state.visits[k]) continue;
-    const done = parseTime(s.completedAt, now());
+    const done = parseTime(s.completedAt, day);
     state.visits[k] = {
-      id: uid(), date: today, routeId: s.routeId, stopId: s.stopId, status: 'complete', sample: true,
+      id: uid(), date: todayKey(day), routeId: s.routeId, stopId: s.stopId, status: 'complete', sample: true,
       checks: { ...s.checks }, issueNotes: s.issueNotes || '', notes: s.notes || '',
       photos: (s.photos || []).map((p) => ({ id: uid(), src: p.src, alt: p.alt, takenAt: done.toISOString() })),
       startedAt: new Date(done.getTime() - 10 * 60000).toISOString(), completedAt: done.toISOString()
@@ -62,13 +63,24 @@ function seedIfNeeded() {
 }
 
 const findRoute = (id) => config.routes.find((r) => r.id === id);
+const allOpenIssues = () => openIssues(config, Object.values(state.visits), state.resolved || {});
+const lowChange = () => {
+  const out = [];
+  for (const r of config.routes) for (const s of r.stops) {
+    const v = getVisit(r.id, s.id);
+    if (v?.status === 'complete' && isFollowUp(v.checks?.change) && !state.resolved?.[`${v.id}:change`]) out.push(s.name);
+  }
+  return out;
+};
 const reminders = () => evaluateReminders(config, getVisit, now());
 function stopStatus(route, stop) {
   const v = getVisit(route.id, stop.id);
   if (!v) return { cls: 'open', text: 'Not started' };
   if (v.status === 'draft') return { cls: 'draft', text: 'In progress' };
-  const n = issuesIn(config, stop, v).length;
-  return n ? { cls: 'issue', text: `Done, ${plural(n, 'issue')}` } : { cls: 'done', text: 'Done' };
+  const n = issuesIn(config, stop, v).filter((i) => !state.resolved?.[`${v.id}:${i.id}`]).length;
+  const f = fixedIn(config, stop, v).length;
+  if (n) return { cls: 'issue', text: `Finished, ${plural(n, 'open issue')}` };
+  return { cls: 'done', text: f ? `Done, ${f} fixed` : 'Done' };
 }
 
 /* ---------- a11y helpers ---------- */
@@ -285,20 +297,21 @@ function viewVisit(routeId, stopId) {
     <form id="visit-form" data-route="${esc(route.id)}" data-stop="${esc(stop.id)}" novalidate>
       ${stop.machineId ? stockForm({ view: data.view, cachedAt: data.cachedAt, serverOnline: data.online, visit: v, locale: config.brand.locale }) : ''}
       <h2 id="h-check">Checklist</h2>
-      <p class="muted">For each item, choose Done or Issue.</p>
+      <p class="muted">For each item choose <strong>Done</strong>, <strong>Fixed</strong> (you found a problem and fixed it, add a note) or <strong>Can't fix</strong> (it needs follow-up, add a note and a photo). Can't fix items stay open until someone resolves them.</p>
       ${items.map((item, i) => `
         <fieldset class="check">
           <legend>${i + 1}. ${esc(item.label)}${item.hint ? `<span class="req-note">${esc(item.hint)}</span>` : ''}${item.requiresPhoto ? '<span class="req-note">Photo required</span>' : ''}</legend>
           <div class="seg">
-            <input type="radio" id="item-${esc(item.id)}-ok" name="check-${esc(item.id)}" value="ok" ${val.checks[item.id] === 'ok' ? 'checked' : ''}>
-            <label for="item-${esc(item.id)}-ok">Done</label>
-            <input type="radio" id="item-${esc(item.id)}-issue" name="check-${esc(item.id)}" value="issue" ${val.checks[item.id] === 'issue' ? 'checked' : ''}>
-            <label for="item-${esc(item.id)}-issue">Issue</label>
+            ${ANSWERS.map(([ans, label]) => {
+              const on = ans === 'followup' ? isFollowUp(val.checks[item.id]) : val.checks[item.id] === ans;
+              return `<input type="radio" id="item-${esc(item.id)}-${ans}" name="check-${esc(item.id)}" value="${ans}" ${on ? 'checked' : ''}>
+            <label for="item-${esc(item.id)}-${ans}">${esc(label)}</label>`;
+            }).join('')}
           </div>
         </fieldset>`).join('')}
 
-      <h2 id="h-issue">Issue details</h2>
-      <label class="field" for="issue-notes">Describe any issue (required if you chose Issue)</label>
+      <h2 id="h-issue">What you fixed or what needs follow-up</h2>
+      <label class="field" for="issue-notes">Describe it (required if you chose Fixed or Can't fix)</label>
       <textarea id="issue-notes" name="issueNotes" autocomplete="off">${esc(val.issueNotes)}</textarea>
 
       <h2 id="h-photos">Photos</h2>
@@ -337,8 +350,8 @@ function visitSummary(stop, v) {
   const items = checklistFor(config, stop);
   return `
     <h2>Checklist results</h2>
-    <ul>${items.map((i) => `<li>${esc(i.label)}: <strong>${v.checks[i.id] === 'issue' ? 'Issue' : v.checks[i.id] === 'ok' ? 'Done' : 'Not answered'}</strong></li>`).join('')}</ul>
-    ${v.issueNotes ? `<h3>Issue details</h3><p>${esc(v.issueNotes)}</p>` : ''}
+    <ul>${items.map((i) => `<li>${esc(i.label)}: <strong>${esc(answerLabel(v.checks[i.id]))}</strong></li>`).join('')}</ul>
+    ${v.issueNotes ? `<h3>What was fixed or needs follow-up</h3><p>${esc(v.issueNotes)}</p>` : ''}
     ${v.notes ? `<h3>Notes</h3><p>${esc(v.notes)}</p>` : ''}
     <h3>Photos</h3>
     ${(v.photos || []).length ? `<ul class="thumbs">${v.photos.map((p, i) => `<li><img ${p.src ? `src="${esc(p.src)}"` : `data-photo-id="${esc(p.id)}"`} alt="${esc(p.alt || `Photo ${i + 1}`)}"></li>`).join('')}</ul>` : '<p class="muted">No photos.</p>'}`;
@@ -348,12 +361,13 @@ function viewOwner() {
   setTitle(`Owner view`);
   const rems = reminders().filter((r) => r.audience.includes('owner'));
   const report = data.report || null;
-  const brief = buildBrief(config, getVisit, rems, now(), report);
-  let total = 0; let done = 0; const issueStops = [];
+  const open = allOpenIssues();
+  const low = lowChange();
+  const brief = buildBrief(config, getVisit, rems, now(), report, { openIssues: open });
+  let total = 0; let done = 0;
   for (const r of config.routes) for (const s of r.stops) {
     total++;
-    const v = getVisit(r.id, s.id);
-    if (v?.status === 'complete') { done++; if (issuesIn(config, s, v).length) issueStops.push({ r, s, v }); }
+    if (getVisit(r.id, s.id)?.status === 'complete') done++;
   }
   const base = location.href.split('#')[0];
   const speech = 'speechSynthesis' in window;
@@ -366,7 +380,8 @@ function viewOwner() {
       <h2 id="h-glance">Today at a glance</h2>
       <ul>
         <li>${done} of ${total} visits complete</li>
-        <li>${plural(issueStops.length, 'stop')} with issues</li>
+        <li>${plural(open.length, 'open issue')}</li>
+        <li>${low.length ? `Low change: ${esc(low.join(', '))}` : 'No low change reported'}</li>
         <li>${plural(rems.length, 'reminder')}</li>
       </ul>
     </section>
@@ -399,14 +414,20 @@ function viewOwner() {
     </section>
 
     <section aria-labelledby="h-issues">
-      <h2 id="h-issues">Issues</h2>
-      ${issueStops.length ? issueStops.map(({ r, s, v }) => `
+      <h2 id="h-issues">Open issues</h2>
+      <p class="muted">Items marked Can't fix. They stay here, day after day, until someone marks them resolved.</p>
+      ${open.length ? open.map((o) => {
+        const when = new Date(o.since);
+        const v = o.visit;
+        return `
         <div class="card">
-          <h3>${esc(s.name)}, ${esc(r.name)}</h3>
-          <p>${esc(issuesIn(config, s, v).map((i) => i.label).join('; '))}</p>
-          ${v.issueNotes ? `<p><strong>Driver note:</strong> ${esc(v.issueNotes)}</p>` : ''}
+          <h3>${esc(o.stop.name)}: ${esc(o.item.label)}</h3>
+          <p>${esc(o.route.name)}${o.route.driver ? `, ${esc(o.route.driver)}` : ''}. Reported ${esc(fmtDay(when, config.brand.locale))} at ${esc(fmtTime(when, config.brand.locale))}${v.sample ? ' (sample data)' : ''}.</p>
+          ${o.note ? `<p><strong>Note:</strong> ${esc(o.note)}</p>` : ''}
           ${(v.photos || []).length ? `<ul class="thumbs">${v.photos.map((p, i) => `<li><img ${p.src ? `src="${esc(p.src)}"` : `data-photo-id="${esc(p.id)}"`} alt="${esc(p.alt || `Photo ${i + 1}`)}"></li>`).join('')}</ul>` : ''}
-        </div>`).join('') : '<p class="muted">No issues reported today.</p>'}
+          <button class="btn small" type="button" data-action="resolve-issue" data-key="${esc(o.key)}" data-label="${esc(`${o.stop.name}: ${o.item.label}`)}">Mark resolved: ${esc(o.item.label)}</button>
+        </div>`;
+      }).join('') : '<p>No open issues.</p>'}
     </section>
 
     <section aria-labelledby="h-routes">
@@ -695,6 +716,14 @@ app.addEventListener('click', async (e) => {
   if (!btn) return;
   const a = btn.dataset.action;
   if (a === 'pick') $(`#${btn.dataset.input}`).click();
+  if (a === 'resolve-issue') {
+    (state.resolved ||= {})[btn.dataset.key] = { at: now().toISOString(), by: config.owner.name };
+    save();
+    currentView = null;
+    await render();
+    announce(`Resolved: ${btn.dataset.label}.`);
+    $('#h-issues')?.focus?.();
+  }
   if (a === 'text-size') { saveDisplay({ text: btn.dataset.size }); announce(`${btn.textContent.trim()} on.`); }
   if (a === 'contrast') { const on = !loadDisplay().contrast; saveDisplay({ contrast: on }); announce(`High contrast ${on ? 'on' : 'off'}.`); }
   if (a === 'focus') { const t = document.getElementById(btn.dataset.target); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } }

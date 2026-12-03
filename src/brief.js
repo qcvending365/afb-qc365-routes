@@ -1,5 +1,5 @@
 // Builds the owner's plain-text brief. Pure function, no DOM.
-import { checklistFor, issuesIn, fmtTime, fmtDay, teamLines } from './rules.js';
+import { checklistFor, issuesIn, fixedIn, isFollowUp, fmtTime, fmtDay, teamLines } from './rules.js';
 
 /**
  * Stock and sync part of the brief, from the server's /api/brief-data.
@@ -65,7 +65,7 @@ export function stockBrief(report, locale) {
   return { lines, actions };
 }
 
-export function buildBrief(config, getVisit, reminders, now, stockReport = null) {
+export function buildBrief(config, getVisit, reminders, now, stockReport = null, extra = {}) {
   const locale = config.brand?.locale;
   const lines = [];
   let total = 0;
@@ -73,6 +73,9 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
   let issueCount = 0;
   const routeBlocks = [];
   const issueLines = [];
+  const fixedLines = [];
+  const lowChange = [];
+  const todaysOpen = [];
 
   for (const route of config.routes) {
     const rDone = route.stops.filter((s) => getVisit(route.id, s.id)?.status === 'complete').length;
@@ -83,15 +86,16 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
       const v = getVisit(route.id, stop.id);
       if (v?.status === 'complete') {
         const issues = issuesIn(config, stop, v);
+        const fixed = fixedIn(config, stop, v);
         const photos = (v.photos || []).length;
-        const extra = issues.length
-          ? `${issues.length} issue${issues.length > 1 ? 's' : ''}`
-          : `all ${checklistFor(config, stop).length} checklist items OK`;
-        block.push(`- ${stop.name}: done at ${fmtTime(new Date(v.completedAt), locale)}, ${extra}, ${photos} photo${photos === 1 ? '' : 's'}.`);
-        if (issues.length) {
-          issueCount += issues.length;
-          issueLines.push(`- ${stop.name}: ${issues.map((i) => i.label).join('; ')}.${v.issueNotes ? ` Driver note: ${v.issueNotes.trim()}` : ''}`);
-        }
+        const parts = [];
+        if (issues.length) parts.push(`${issues.length} can't fix`);
+        if (fixed.length) parts.push(`${fixed.length} fixed`);
+        const summary = parts.length ? parts.join(', ') : `all ${checklistFor(config, stop).length} checklist items done`;
+        block.push(`- ${stop.name}: finished at ${fmtTime(new Date(v.completedAt), locale)}, ${summary}, ${photos} photo${photos === 1 ? '' : 's'}.`);
+        for (const i of issues) todaysOpen.push({ stop, item: i, visit: v, note: v.issueNotes || '' });
+        if (fixed.length) fixedLines.push(`- ${stop.name}: ${fixed.map((i) => i.label).join('; ')}.${v.issueNotes ? ` Note: ${v.issueNotes.trim()}` : ''}`);
+        if (isFollowUp(v.checks?.change)) lowChange.push(stop.name);
       } else if (v?.status === 'draft') {
         block.push(`- ${stop.name}: visit in progress.`);
       } else {
@@ -101,6 +105,22 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
     routeBlocks.push(block.join('\n'));
   }
 
+  // Open issues: from every saved day when the caller has them, otherwise today's.
+  const open = extra.openIssues || todaysOpen;
+  issueCount = open.length;
+  const todayStr = now.toDateString();
+  const byStop = new Map();
+  for (const o of open) {
+    const k = `${o.stop.name}|${o.visit.id}`;
+    const e = byStop.get(k) || { stop: o.stop, visit: o.visit, note: o.note, items: [] };
+    e.items.push(o.item.label);
+    byStop.set(k, e);
+  }
+  for (const e of byStop.values()) {
+    const when = new Date(e.visit.completedAt);
+    const since = when.toDateString() === todayStr ? '' : ` Open since ${fmtDay(when, locale)}.`;
+    issueLines.push(`- ${e.stop.name}: ${e.items.join('; ')}.${since}${e.note ? ` Note: ${e.note.trim()}` : ''}`);
+  }
   const owner = reminders.filter((r) => r.audience.includes('owner'));
   lines.push(`${config.brand.name} brief for ${fmtDay(now, locale)}.`);
   lines.push(`Prepared at ${fmtTime(now, locale)} for ${config.owner.name}.`);
@@ -110,7 +130,7 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
       : 'Demo with sample data, stored on this device only.');
   }
   lines.push('');
-  lines.push(`Summary: ${done} of ${total} visits complete. ${issueCount} issue${issueCount === 1 ? '' : 's'} reported. ${owner.length} reminder${owner.length === 1 ? '' : 's'}.`);
+  lines.push(`Summary: ${done} of ${total} visits complete. ${issueCount} open issue${issueCount === 1 ? '' : 's'}. ${fixedLines.length} stop${fixedLines.length === 1 ? '' : 's'} with problems fixed on the spot. ${owner.length} reminder${owner.length === 1 ? '' : 's'}.`);
   lines.push('');
   lines.push('Team today:');
   lines.push(teamLines(config, getVisit).join('\n'));
@@ -122,8 +142,14 @@ export function buildBrief(config, getVisit, reminders, now, stockReport = null)
     lines.push(who.length ? who.map(([w, items]) => `- ${w}: ${items.join('; ')}.`).join('\n') : '- No one. All stock counts are synced.');
     lines.push('');
   }
-  lines.push('Issues:');
-  lines.push(issueLines.length ? issueLines.join('\n') : '- None reported.');
+  lines.push("Open issues (can't fix, need follow-up):");
+  lines.push(issueLines.length ? issueLines.join('\n') : '- None.');
+  lines.push('');
+  lines.push('Low change:');
+  lines.push(lowChange.length ? `- ${lowChange.join('; ')}.` : '- None reported.');
+  lines.push('');
+  lines.push('Fixed on the spot today:');
+  lines.push(fixedLines.length ? fixedLines.join('\n') : '- None.');
   lines.push('');
   lines.push('Reminders:');
   lines.push(owner.length ? owner.map((r) => `- ${r.text}`).join('\n') : '- None.');
